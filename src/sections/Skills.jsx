@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion';
 
 const skillsData = {
-  "Languages": ["C", "C++", "Dart", "JavaScript / TypeScript", "Python", "SQL", "HTML / CSS"],
-  "Frameworks": ["Flutter", "Node.js", "Express.js", "React", "FastAPI"],
+  "Languages": ["C", "C++", "Dart", "JavaScript", "TypeScript", "Python", "SQL", "HTML", "CSS"],
+  "Frameworks": ["Flutter", "Node.js", "Express.js", "React.js", "FastAPI", "Tailwind CSS"],
   "Databases": ["PostgreSQL", "MongoDB", "Redis", "Firebase", "Supabase", "Neo4j", "PostGIS", "Qdrant"],
-  "Tools/Others": ["Git/GitHub", "Docker", "Socket.io / WebSockets", "Postman", "Apidog", "Linux", "REST APIs", "RAG", "Prometheus", "Grafana", "Slack", "Jira"]
+  "Tools/Others": ["Git/GitHub", "Docker", "Socket.io / WebSockets", "JWT", "Postman", "Apidog", "Linux", "REST APIs", "RAG", "Prometheus", "Grafana", "Slack", "Jira"]
 };
 
 const Skills = () => {

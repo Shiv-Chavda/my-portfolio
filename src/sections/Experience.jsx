@@ -12,6 +12,21 @@ const Experience = () => {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2xl)' }}>
 
+        <motion.div className="editorial-card" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-md)', flexWrap: 'wrap', gap: 'var(--space-md)' }}>
+            <div>
+              <h3 style={{ fontSize: '1.5rem', color: 'var(--text-primary)', fontFamily: 'var(--font-display)', fontWeight: 400, fontStyle: 'italic' }}>Bachelor of Technology in Computer Science and Engineering</h3>
+              <p style={{ color: 'var(--text-secondary)', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.85rem', marginTop: 'var(--space-xs)' }}>Indian Institute of Information Technology, Vadodara • Gandhinagar, Gujarat</p>
+            </div>
+            <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', padding: 'var(--space-xs) var(--space-sm)', background: 'transparent', border: '1px solid var(--border-color)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              Dec 2022 – May 2026
+            </span>
+          </div>
+          <ul style={{ paddingLeft: '1.5rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)', fontSize: '1.05rem', fontWeight: 300, lineHeight: 1.7 }}>
+            <li style={{ fontWeight: 500 }}>CGPA: 7.13/10.0</li>
+          </ul>
+        </motion.div>
+
         <motion.div className="editorial-card" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-md)', flexWrap: 'wrap', gap: 'var(--space-md)' }}>
             <div>
