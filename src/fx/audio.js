@@ -13,6 +13,7 @@ export function unlock() {
     ctx = new AudioContext();
     output = ctx.createGain();
     fx = ctx.createGain();
+    fx.gain.value = 0; // Instrument-only sessions keep interface effects muted.
     output.connect(ctx.destination);
     fx.connect(ctx.destination);
   }

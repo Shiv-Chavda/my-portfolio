@@ -77,6 +77,7 @@ export default function FxProvider({ children }) {
   useEffect(() => {
     const id = setInterval(() => setMinutes(indiaTime()), 10000);
     const hover = (e) => {
+      if (!prefs.sfx) return;
       const el = e.target.closest('button,a,summary');
       if (
         e.pointerType === 'mouse' &&

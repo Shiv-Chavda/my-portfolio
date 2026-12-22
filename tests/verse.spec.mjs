@@ -147,6 +147,7 @@ test('Groove opens a playable eight-note instrument', async ({ page }) => {
   await expect(page.locator('.notes button')).toHaveCount(8);
   await page.locator('.notes button').first().click();
   await page.keyboard.press('8');
+  await button(page, 'Close').hover(); // Playing a pad must leave interaction sounds muted.
   expect(await page.evaluate(() => window.tones.length)).toBe(6);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -175,4 +176,17 @@ test('offline services keep a GitHub link and preserve the unsent message', asyn
   await button(page, 'Send message').click();
   await expect(page.getByRole('status')).toContainText('did not send');
   await expect(page.getByLabel('Your message')).toHaveValue('Please keep this message');
+});
+test('low graphics uses the illustrated city without downloading Three.js', async ({ page }) => {
+  const loaded = [];
+  page.on('request', (req) => {
+    if (/\/assets\/city-.*\.js/.test(req.url())) loaded.push(req.url());
+  });
+  await button(page, 'Settings').click();
+  await page.getByLabel('Graphics').selectOption('Low');
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Playground' }).click();
+  await expect(page.locator('.skyline')).toBeInViewport();
+  await expect(page.locator('.city-canvas')).toHaveCount(0);
+  expect(loaded).toEqual([]);
 });
