@@ -53,7 +53,7 @@ h1 span+span{color:#ff2849;text-shadow:.031em .041em #070814,.049em .058em #03d4
 .actions{gap:14px;flex-wrap:wrap}
 .btn{justify-content:center;width:fit-content;gap:12px;font-weight:700;border-radius:9px;padding:0 21px;height:50px;background:var(--text);color:var(--bg);border:1px solid transparent}
 .btn svg{width:19px;stroke-width:2.5}
-.btn-hot{background:#ec2144;color:white;box-shadow:inset 0 1px #ff8399,0 3px 0 #8f0d2a}
+.btn-hot{background:#df1a40;color:white;box-shadow:inset 0 1px #ff8399,0 3px 0 #8f0d2a}
 .outline{color:var(--text);border-color:color-mix(in srgb,var(--text) 56%,transparent);background:color-mix(in srgb,var(--bg) 60%,transparent)}
 .horizon{bottom:30px;pointer-events:none}
 .horizon>*{pointer-events:auto}
@@ -194,7 +194,7 @@ h1{font-size:clamp(81px,min(23.5vw,12.3svh),113px)}
 .stats dd{font:46px var(--title);color:var(--pop)}
 .stats dt{font-size:14px}
 .timeline{position:relative;border-left:2px solid var(--edge);margin-left:10px;padding-left:36px}
-.timeline-line{position:absolute;top:0;bottom:0;left:-2px;background:var(--red);width:2px;transform-origin:top}
+.timeline:before{content:"";position:absolute;top:0;bottom:0;left:-2px;background:var(--red);width:2px;transform-origin:top}
 .timeline>li{position:relative}
 .timeline>li:before{content:'';width:14px;height:14px;background:var(--yellow);border-radius:50%;position:absolute;left:-44px;top:28px;box-shadow:0 0 0 5px var(--bg)}
 .job{border-bottom:1px solid var(--edge)}
@@ -230,7 +230,7 @@ h1{font-size:clamp(81px,min(23.5vw,12.3svh),113px)}
 footer.wrap{border-top:1px solid var(--edge);padding:32px 0 125px;font:14px var(--mono)}
 .backdrop{height:clamp(300px,43vw,510px);position:relative;overflow:hidden;background:linear-gradient(#130735,#cc1d67 65%,#ffa43f);border-radius:20px}
 .skyline,.city-canvas{position:absolute;inset:0;width:100%;height:100%}
-.sun{position:absolute;top:25%;left:50%;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);background:var(--yellow);border-radius:50%;box-shadow:0 0 90px #ff8822}
+.sun{position:absolute;top:25%;left:50%;width:min(22%,210px);aspect-ratio:1;transform:translate(-50%,-50%);background:var(--yellow);border-radius:50%;box-shadow:0 0 90px #ff8822}
 .backdrop:has(.is-ready) .skyline{opacity:0}
 @media(max-width:900px){
 .repos{grid-template-columns:1fr 1fr}.minor .project-art{width:68px}.minor .project-info{padding:17px}.minor>svg{display:none}.minor strong{padding:0}
@@ -318,4 +318,28 @@ h1{font-size:clamp(68px,min(22vw,11.4svh),90px)}
 }
 @media(max-width:700px) and (min-width:520px){
 .photos img{object-position:80% 31%}
+}
+
+.cover{transform:var(--turn,none);transition:transform .28s ease-out}
+.cover img{animation:open .35s ease-out}
+@supports (animation-timeline:view()){
+.timeline:before{animation:drawLine linear both;animation-timeline:view();animation-range:entry 5% cover 80%}
+@keyframes drawLine{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+}
+.flying{display:flex;align-items:center;gap:10px}
+.flying button{color:white;background:#100e1eca;border-color:#ffffff40}
+.flying [aria-pressed=true]{background:var(--yellow);color:#120f21}
+.flying :disabled{opacity:.6;cursor:default}
+.flight:not(:has(.is-ready)) .flying{display:none}
+@media(max-width:540px){
+.flying{gap:6px}.flying button{font-size:13px;padding:0 10px}
+.flight-bar .time-panel{width:max(48%,139px);padding:5px 8px}
+}
+@media(max-width:370px){.flight-bar{left:8px;right:8px;gap:5px}.flying button{padding:0 7px}}
+@media(prefers-reduced-motion:no-preference){
+[data-fx=full] body,[data-fx=full] .hero{transition:background-color .35s,color .35s}
+}
+@media(max-width:420px){
+.dock button span{right:0}
+.dock a:first-child span{left:0}
 }

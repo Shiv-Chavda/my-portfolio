@@ -291,6 +291,7 @@ export function createCity(canvas, { quality, onReady, onFail }) {
 
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
   let scroll = 0;
+  let speed = 1;
   let frame = 0;
   let last = 0;
   let visible = true;
@@ -339,12 +340,15 @@ export function createCity(canvas, { quality, onReady, onFail }) {
 
     uniforms.uDay.value=Number(canvas.dataset.day);
     const paused=canvas.dataset.paused==='true';
-    if(!paused) uniforms.uTime.value += delta / 1000;
+    if(!paused){
+      speed+=((canvas.dataset.boost==='true'?4:1)-speed)*(1-Math.exp(-delta/380));
+      uniforms.uTime.value += speed * delta / 1000;
+    }
     const ease = 1 - Math.pow(0.002, delta / 1000);
     pointer.sx += (pointer.x - pointer.sx) * ease;
     pointer.sy += (pointer.y - pointer.sy) * ease;
 
-    camera.position.set(pointer.sx * 2.4, 5.5 - pointer.sy * 1.2 + scroll * 17, 20);
+    camera.position.set(pointer.sx * 2.4, 5.5 - (speed-1)*.82 - pointer.sy * 1.2 + scroll * 17, 20);
     camera.lookAt(pointer.sx * 0.6, (small ? 6 : 8) - scroll * 3, -30);
     camera.rotateZ(-pointer.sx * 0.035);
 

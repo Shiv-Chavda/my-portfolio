@@ -3,7 +3,7 @@ import Heading from '../components/Heading';
 import { profile } from '../data/content';
 
 const CACHE = 'gh-repos';
-const colors = ['#00e5ff', '#ff2e88', '#ffe14d', '#9b6bff', '#6dffa8', '#ff8a3d'];
+const colors = ['#00e5ff', '#ff2e88', '#ffe14d', '#9b6bff', '#6dffa8', '#ff8a3d','#8c8ba0'];
 
 const ago = (date) => {
   const days = Math.max(0, Math.floor((Date.now() - new Date(date)) / 864e5));
@@ -56,15 +56,17 @@ export default function GithubActivity() {
   for (const r of repos ?? []) if (r.language) counts[r.language] = (counts[r.language] || 0) + 1;
   const languages = Object.entries(counts)
     .sort((a, b) => b[1] - a[1])
-    .slice(0, colors.length);
-  const total = languages.reduce((sum, [, n]) => sum + n, 0);
+    .slice(0, colors.length-1);
+  const total = Object.values(counts).reduce((sum,n)=>sum+n,0);
+  const other=total-languages.reduce((sum,[,n])=>sum+n,0);
+  if(other)languages.push(['Other',other]);
 
   return (
     <section id="github" className="section wrap" ref={ref}>
       <Heading>Latest on GitHub</Heading>
       {!repos && (
         <p className="panel plain">
-          {failed ? 'GitHub did not answer just now. ' : 'Loading repositories… '}
+          {failed ? '' : 'Loading repositories… '}
           <a href={profile.github} target="_blank" rel="noreferrer">See all my work on GitHub</a>
         </p>
       )}

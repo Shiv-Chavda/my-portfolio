@@ -59,18 +59,21 @@ function Board(){
   </div>
 }
 export default function Lab({demo,choose,open}){
+ const [boost,accelerate]=useState(false);
  const [paused,set]=useState(false);
  const {full}=useFx();
  return <section id="lab" className="section wrap">
    <div className="section-top"><Heading>Playground</Heading>
    <div className="choice">{[['city','Skyline'],['citybrain','CityBrain'],['doodleit','DoodleIt']].map(([id,name])=><button key={id} aria-pressed={demo===id} onClick={()=>choose(id)}>{name}</button>)}</div></div>
    {demo==='city'&&<div className="flight">
-      <CityBackdrop paused={paused}/>
-      <div className="flight-bar"><TimeSlider/>{full&&<button className="btn outline pause" onClick={()=>set(!paused)}>{paused?'Resume':'Pause'}</button>}</div>
+      <CityBackdrop paused={paused} boost={boost}/>
+      <div className="flight-bar"><TimeSlider/>{full&&<div className="flying">
+      <button aria-pressed={boost} disabled={paused} data-swing className="btn outline" onClick={()=>accelerate(!boost)}>Boost</button>
+      <button className="btn outline pause" onClick={()=>set(!paused)}>{paused?'Resume':'Pause'}</button></div>}</div>
    </div>}
    {demo==='citybrain'&&<Roads/>}
    <div hidden={demo!=='doodleit'}><Board/></div>
-   <div className="lab-foot"><p>{demo==='doodleit'?'Draw with a finger or mouse. Your sketch stays on this device.':demo==='city'?'Move through the city or change the light with the rooftop clock.':'A miniature of the graph traversal in CityBrain.'}</p>
+   <div className="lab-foot"><p>{demo==='doodleit'?'Draw with a finger or mouse. Your sketch stays on this device.':demo==='city'?'The skyline shares its time of day with the rooftop.':'A miniature of the graph traversal in CityBrain.'}</p>
    <button onClick={()=>open('Terminal')}>Open terminal ↗</button></div>
  </section>
 }

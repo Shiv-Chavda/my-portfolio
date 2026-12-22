@@ -40,3 +40,7 @@ coverage
 # Agent specific files
 .agents/
 skills-lock.json
+
+# Browser checks
+/test-results/
+/playwright-report/
