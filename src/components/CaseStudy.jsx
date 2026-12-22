@@ -3,12 +3,12 @@ import { ExternalLink, X } from 'lucide-react';
 import ProjectArt from './ProjectArt';
 
 // A native <dialog> handles focus trapping, Escape and returning focus for us.
-export default function CaseStudy({ project, onClose }) {
+export default function CaseStudy({ project, onClose, play }) {
   const ref = useRef(null);
 
   useEffect(() => {
     const dialog = ref.current;
-    if (project && !dialog.open) dialog.showModal();
+    if (project && !dialog.open) {dialog.showModal();dialog.scrollTop=0;}
     if (!project && dialog.open) dialog.close();
   }, [project]);
 
@@ -31,7 +31,7 @@ export default function CaseStudy({ project, onClose }) {
           <div className="case-body">
             <h3 id="case-title">{project.title}</h3>
             <p className="case-summary">{project.summary}</p>
-            <ul className="points">
+            <ol aria-label="How it works" className="flow">{project.flow.map(step=><li key={step}>{step}</li>)}</ol><ul className="points">
               {project.points.map((p) => (
                 <li key={p}>{p}</li>
               ))}
@@ -42,8 +42,9 @@ export default function CaseStudy({ project, onClose }) {
               ))}
             </ul>
             <div className="actions">
+               {['citybrain','doodleit'].includes(project.slug)&&<button className="btn btn-hot" onClick={()=>{ref.current.close();play(project.slug)}}>Try demo</button>}
               {project.live && (
-                <a className="btn btn-hot" href={project.live} target="_blank" rel="noreferrer">
+                <a className="btn outline" href={project.live} target="_blank" rel="noreferrer">
                   <ExternalLink size={18} aria-hidden="true" />
                   Open live site
                 </a>

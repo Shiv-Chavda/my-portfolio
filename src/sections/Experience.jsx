@@ -13,18 +13,18 @@ export default function Experience() {
       <Heading>Experience</Heading>
       <ol className="timeline" ref={ref}>
         <motion.span className="timeline-line" style={{ scaleY }} aria-hidden="true" />
-        {experience.map((item) => (
+        {experience.map((item,i) => (
           <li key={item.org} className={`tone-${item.color}`}>
-            <div className="panel job">
+            <details className="panel job" open={i===1}><summary>
               <p className="period">{item.period}</p>
               <h3>{item.title}</h3>
-              <p className="org">{item.org}</p>
+              <p className="org">{item.org}</p></summary>
               <ul className="points">
                 {item.points.map((p) => (
                   <li key={p}>{p}</li>
                 ))}
               </ul>
-            </div>
+            </details>
           </li>
         ))}
       </ol>

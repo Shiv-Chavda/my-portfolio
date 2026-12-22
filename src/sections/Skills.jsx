@@ -1,22 +1,11 @@
+import {useState} from 'react';
 import Heading from '../components/Heading';
 import { skills } from '../data/content';
-
 export default function Skills() {
-  return (
-    <section id="skills" className="section wrap">
-      <Heading>Power-ups</Heading>
-      <div className="skills">
-        {skills.map((s) => (
-          <div key={s.group} className={`panel skill tone-${s.color}`}>
-            <h3>{s.group}</h3>
-            <ul className="stickers">
-              {s.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+ const [group,set]=useState(0);
+ return <section id="skills" className="section wrap">
+   <Heading>Toolkit</Heading>
+   <div className="choice">{skills.map((s,i)=><button key={s.group} aria-pressed={group===i} onClick={()=>set(i)}>{s.group}</button>)}</div>
+   <ul className="stickers" key={group}>{skills[group].items.map(item=><li key={item}>{item}</li>)}</ul>
+ </section>
 }

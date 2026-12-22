@@ -35,6 +35,7 @@ const buildingVertex = /* glsl */ `
 const buildingFragment = /* glsl */ `
   uniform float uTime;
   uniform float uDot;
+  uniform float uDay;
   varying vec3 vLocal;
   varying vec3 vSize;
   varying vec3 vNormalW;
@@ -88,7 +89,8 @@ const buildingFragment = /* glsl */ `
 
     float fog = smoothstep(30.0, 170.0, vDepth);
     vec3 fogColor = vec3(0.29, 0.05, 0.36);
-    col = mix(col, fogColor, fog);
+    col = mix(col, col * vec3(.65,.92,.96) + vec3(.12,.16,.19), uDay);
+    col = mix(col, mix(fogColor,vec3(.9,.6,.45),uDay), fog);
     float alpha = 1.0 - smoothstep(130.0, 190.0, vDepth);
     gl_FragColor = vec4(col, alpha);
   }
@@ -222,12 +224,12 @@ function streaks(count) {
   return { geo, base };
 }
 
-export function createCity(canvas, { onReady, onFail }) {
+export function createCity(canvas, { quality, onReady, onFail }) {
   const small = window.matchMedia('(max-width: 720px)').matches;
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
-    antialias: !small,
+    antialias: !small && quality!=="Medium",
     powerPreference: 'high-performance',
   });
 
@@ -239,18 +241,19 @@ export function createCity(canvas, { onReady, onFail }) {
 
   // Start sharp, then step down if the device cannot keep up.
   const ratios = [Math.min(window.devicePixelRatio || 1, small ? 1.4 : 1.6), 1, 0.7];
-  let level = 0;
+  let level = quality==="Medium" ? 1 : 0;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(62, 1, 0.5, 240);
 
   const uniforms = {
     uTime: { value: 0 },
+    uDay: {value:0},
     uLength: { value: LENGTH },
     uDot: { value: 6 },
   };
 
-  const b = buildings(small ? 150 : 270, small);
+  const b = buildings(quality==="Medium" ? 144 : small ? 180 : 270, small);
   const buildingMat = new THREE.ShaderMaterial({
     uniforms,
     vertexShader: buildingVertex,
@@ -334,7 +337,9 @@ export function createCity(canvas, { onReady, onFail }) {
       }
     }
 
-    uniforms.uTime.value += delta / 1000;
+    uniforms.uDay.value=Number(canvas.dataset.day);
+    const paused=canvas.dataset.paused==='true';
+    if(!paused) uniforms.uTime.value += delta / 1000;
     const ease = 1 - Math.pow(0.002, delta / 1000);
     pointer.sx += (pointer.x - pointer.sx) * ease;
     pointer.sy += (pointer.y - pointer.sy) * ease;
@@ -352,7 +357,7 @@ export function createCity(canvas, { onReady, onFail }) {
       ready = true;
       onReady();
     }
-    frame = requestAnimationFrame(render);
+    if(!paused) frame = requestAnimationFrame(render);
   };
 
   const start = () => {
@@ -367,19 +372,22 @@ export function createCity(canvas, { onReady, onFail }) {
     pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
   };
   const onScroll = () => {
-    scroll = Math.min(window.scrollY / window.innerHeight, 1);
+    const rect=canvas.getBoundingClientRect();
+    scroll=Math.max(0, Math.min(.7,(window.innerHeight*.45 - rect.top - rect.height/2)/window.innerHeight));
   };
   const onLost = (e) => {
     e.preventDefault();
     onFail();
   };
 
+  const config=new MutationObserver(start);
+  config.observe(canvas,{attributes:true,attributeFilter:['data-day','data-paused']});
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     start();
   });
   observer.observe(canvas);
-  const sizer = new ResizeObserver(resize);
+  const sizer = new ResizeObserver(()=>{resize();start()});
   sizer.observe(canvas);
 
   window.addEventListener('pointermove', onPointer, { passive: true });
@@ -395,6 +403,7 @@ export function createCity(canvas, { onReady, onFail }) {
     disposed = true;
     cancelAnimationFrame(frame);
     observer.disconnect();
+    config.disconnect();
     sizer.disconnect();
     window.removeEventListener('pointermove', onPointer);
     window.removeEventListener('scroll', onScroll);
