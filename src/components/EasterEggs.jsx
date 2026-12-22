@@ -3,6 +3,11 @@ import { useEffect, useState, useRef } from 'react';
 // ═══════════════════════════════════════════
 //  ONE PIECE EASTER EGG OVERLAY
 // ═══════════════════════════════════════════
+const twinkles = Array.from({ length: 30 }, () => {
+  const size = Math.random() * 4 + 1;
+  return { position: 'absolute', left: `${Math.random() * 100}%`, top: `${Math.random() * 100}%`, width: `${size}px`, height: `${size}px`, borderRadius: '50%', background: '#fff', animation: `opTwinkle ${Math.random() * 2 + 1}s ease-in-out infinite alternate`, animationDelay: `${Math.random() * 2}s` };
+});
+
 const OnePieceOverlay = ({ onClose }) => {
   useEffect(() => {
     const timer = setTimeout(onClose, 7000);
@@ -18,8 +23,8 @@ const OnePieceOverlay = ({ onClose }) => {
       overflow: 'hidden',
     }}>
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '180px', background: 'linear-gradient(to top, #0d2b6b, transparent)', opacity: 0.7 }} />
-      {[...Array(30)].map((_, i) => (
-        <div key={i} style={{ position: 'absolute', left: `${Math.random() * 100}%`, top: `${Math.random() * 100}%`, width: `${Math.random() * 4 + 1}px`, height: `${Math.random() * 4 + 1}px`, borderRadius: '50%', background: '#fff', animation: `opTwinkle ${Math.random() * 2 + 1}s ease-in-out infinite alternate`, animationDelay: `${Math.random() * 2}s` }} />
+      {twinkles.map((style, i) => (
+        <div key={i} style={style} />
       ))}
       <div style={{ fontSize: '80px', marginBottom: '1rem', animation: 'opBounce 1s ease-in-out infinite alternate', filter: 'drop-shadow(0 0 20px #e3b923)', userSelect: 'none' }}>☠️</div>
       <div style={{ fontFamily: "'Montserrat Alternates', sans-serif", fontWeight: 900, fontSize: 'clamp(2.5rem, 8vw, 6rem)', background: 'linear-gradient(135deg, #f5d020, #e3b923, #f5a623, #e3b923, #f5d020)', backgroundSize: '200% auto', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', textAlign: 'center', lineHeight: 1.1, marginBottom: '0.5rem', letterSpacing: '0.05em', animation: 'opShine 3s linear infinite, opSlideDown 0.7s ease', padding: '0 1rem' }}>
