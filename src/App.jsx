@@ -1,3 +1,5 @@
+import Burst from './components/Burst';
+import EasterEggs from './components/EasterEggs';
 import { useEffect, useRef, useState } from 'react';
 import { X,ArrowUp } from 'lucide-react';
 import Hero from './components/Hero';
@@ -45,7 +47,8 @@ export default function App(){
   return <>
     <a className="skip" href="#projects">Skip to work</a>
     <Hero open={open}/>
-    <Dock open={open}/>
+    <div className="rail"><Dock open={open}/></div>
+    <Burst/><EasterEggs/>
     <main>
       <Projects play={play}/><About/><Experience/><Skills/>
       <Lab demo={demo} choose={choose} open={open}/><GithubActivity/><Contact/>

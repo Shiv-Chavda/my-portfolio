@@ -16,10 +16,10 @@ function Skyline(){
   }
   return <div className="sky" aria-hidden="true" onPointerMove={move}>
     <div className="photos">
-      <img alt="" src="/verse/dusk.webp" fetchPriority="high"/>
-      <img alt="" src="/verse/night.webp" style={{opacity:night}}/>
-      <img alt="" src="/verse/day.webp" style={{opacity:day}}/>
-      <div className="air" style={{background:h<12?'#ffac6a':'#601cba',opacity:Math.abs(Math.sin(h*Math.PI/6))*.18}}/>
+      <img alt="" src="/verse/dusk.webp" srcSet="/verse/dusk-small.webp 1280w, /verse/dusk.webp 1838w" sizes="(max-width:700px) 600px, 100vw" fetchPriority="high"/>
+      <img alt="" fetchPriority={night>0?"high":"low"} src="/verse/night.webp" srcSet="/verse/night-small.webp 1280w, /verse/night.webp 1838w" sizes="(max-width:700px) 600px, 100vw" style={{opacity:night}}/>
+      <img alt="" fetchPriority={day>0?"high":"low"} src="/verse/day.webp" srcSet="/verse/day-small.webp 1280w, /verse/day.webp 1838w" sizes="(max-width:700px) 600px, 100vw" style={{opacity:day}}/>
+      <div className="air" style={{background:h<12?'#ffdc86':'#601cba',opacity:Math.abs(Math.sin(h*Math.PI/12))*(h<12?.25:.09)}}/>
     </div>
     <div className="shade"/>
     {full&&<div className="sparks">{Array.from({length:25},(_,i)=><i key={i} style={{left:(i*41%101)+'%',top:(i*67%100)+'%',animationDelay:-i*.817+'s',animationDuration:(5+i%6)+'s'}}/>)}</div>}

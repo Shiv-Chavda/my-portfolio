@@ -7,7 +7,7 @@ const clockFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:
 function Clock(){
   const [date,set]=useState(()=>new Date());
   useEffect(()=>{const id=setInterval(()=>set(new Date()),1000);return ()=>clearInterval(id)},[]);
-  return <time className="clock" title="Bhavnagar, India"><i/>{clockFormat.format(date)} <span>IST</span></time>
+  return <time className="clock" title="India Standard Time"><i/>{clockFormat.format(date)} <span>IST</span></time>
 }
 export function Bar({open}){
   const {dark,prefs,toggleSound,theme}=useFx();
@@ -60,16 +60,22 @@ export function Settings(){
 
 const links=[['top','Home',House],['projects','Projects',Layers],['about','About',UserRound],['experience','Experience',BriefcaseBusiness],['lab','Playground',Gamepad2],['contact','Contact',Mail]];
 export function Dock({open}){
+  const {playing,full}=useFx();
   const [active,set]=useState('top');
   useEffect(()=>{
     const sections=links.map(([id])=>document.getElementById(id));
-    const scroll=()=>set(sections.filter(el=>el.getBoundingClientRect().top<=innerHeight*.45).at(-1)?.id||'top');
+    const scroll=()=>set(window.innerHeight+scrollY>=document.documentElement.scrollHeight-5?'contact':sections.filter(el=>el.getBoundingClientRect().top<=innerHeight*.45).at(-1)?.id||'top');
     scroll();
     window.addEventListener('scroll',scroll,{passive:true});
     return ()=>window.removeEventListener('scroll',scroll);
   },[]);
-  return <nav className="dock glass" aria-label="Portfolio">
+  function sweep(e){
+    if(!full||!e.target.closest('a')||e.target.closest('[aria-current]'))return;
+    document.querySelector('.sweep')?.animate([{transform:'translateX(-90vw) skew(-32deg)'},{transform:'translateX(140vw) skew(-32deg)'}],{duration:450,easing:'ease-in-out'});
+  }
+  return <><div className="sweep" aria-hidden="true"/><nav onClick={sweep} className="dock glass" aria-label="Portfolio">
     {links.map(([id,label,Icon])=><a key={id} data-swing href={'#'+id} aria-label={label} aria-current={id===active?'location':undefined}><Icon/><span>{label}</span></a>)}
     <button onClick={()=>open('Terminal')} aria-label="Terminal"><SquareTerminal/><span>Terminal /</span></button>
-  </nav>
+    {playing&&active!=='top'&&<button className="playing-mini" aria-label="Open music player" onClick={()=>open('Soundtrack')}><i/><i/><i/><i/><span>Playing</span></button>}
+  </nav></>
 }

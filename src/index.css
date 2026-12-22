@@ -278,3 +278,44 @@ footer.wrap{border-top:1px solid var(--edge);padding:32px 0 125px;font:14px var(
 .roads{grid-template-columns:1fr;gap:0}.readout{margin:0}.flight-bar .time-panel{width:58%}
 .board .choice button{font-size:13px;padding:8px}.board .choice{gap:9px}
 }
+
+/* The dock starts in the last row of the cover, then sticks as the reader scrolls. */
+.rail{position:sticky;top:100dvh;height:0;z-index:6}
+.rail .dock{position:absolute;width:max-content}
+.sweep{position:fixed;pointer-events:none;width:16vw;top:-5vh;height:110vh;background:linear-gradient(90deg,transparent,#14edf86b 18%,#fc214371 20%,#fb2245 27%,#ff244c00 30%);transform:translateX(-90vw) skew(-32deg)}
+.dock button.playing-mini{position:absolute;bottom:calc(100% + 8px);right:0;background:#171724ed;border:1px solid #ffffff45;display:flex;justify-content:center;gap:3px}
+.playing-mini:before{display:none}
+.playing-mini i{width:3px;height:16px;border-radius:5px;background:var(--aqua);animation:pulse .75s infinite alternate}
+.playing-mini i:nth-of-type(2){animation-delay:-.6s;height:23px}
+.playing-mini i:nth-of-type(3){animation-delay:-.28s;height:19px}
+.playing-mini i:nth-of-type(4){animation-delay:-.49s;height:12px}
+@keyframes pulse{to{transform:scaleY(.3)}}
+.burst{position:fixed;z-index:5;color:var(--yellow);text-shadow:2px 2px #0e0820,4px 4px var(--red);-webkit-text-stroke:1px #1b1128;pointer-events:none;font:56px var(--title);animation:burst .57s both;translate:-50% -50%}
+@keyframes burst{0%{transform:rotate(12deg) scale(.25)}30%{transform:rotate(-12deg) scale(1.2)}100%{transform:translateY(-74px) scale(.74) rotate(-12deg);opacity:0}}
+.secret{position:fixed;inset:0;z-index:20;background:radial-gradient(circle,#214d60,#09091cf5);color:#fff5c5;display:grid;align-content:center;justify-items:center;overflow:hidden;animation:open .25s}
+.secret.slash{background:radial-gradient(circle,#16523f,#070818f7)}
+.secret strong{font:clamp(54px,13vw,180px) var(--title);text-shadow:4px 4px #090a18,7px 7px var(--red);transform:rotate(-7deg);animation:slam .5s}
+.secret small{position:absolute;bottom:10%;font:14px var(--mono)}
+.secret i{position:absolute;top:28%;width:140%;height:3%;rotate:-22deg;background:linear-gradient(#fff,var(--aqua));box-shadow:0 0 16px var(--aqua);animation:cut 1s both}
+.secret i:nth-child(2){top:49%;animation-delay:.1s}
+.secret i:nth-child(3){top:70%;animation-delay:.2s}
+.secret.sea i{border-radius:50%;height:80%;top:65%;rotate:0deg;opacity:.23;animation:wave 2s infinite alternate}
+.secret.sea i:nth-child(2){top:76%;animation-delay:-.7s}
+.secret.sea i:nth-child(3){top:88%;animation-delay:-1.3s}
+@keyframes cut{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes wave{to{transform:translateY(14%) rotate(-4deg)}}
+@media(max-width:700px) and (max-height:779px){
+.hero{height:max(660px,100svh)}
+.intro{margin-bottom:161px}
+h1{font-size:clamp(68px,min(22vw,11.4svh),90px)}
+.horizon{bottom:83px}
+.intro p{margin:11px 0 12px;font-size:14px}
+.role{font-size:20px}
+}
+@media(min-width:1021px) and (min-aspect-ratio:2/1){
+.photos img{object-position:65% 17%}
+.intro p{font-size:17px}.role{font-size:28px}.hello{font-size:24px}
+}
+@media(max-width:700px) and (min-width:520px){
+.photos img{object-position:80% 31%}
+}

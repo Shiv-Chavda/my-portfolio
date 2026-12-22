@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { FxContext } from './fxContext';
 import { play, sound, stop, tracks, unlock, volumes } from './audio';
 
-const defaults = { theme:'dark', time:1080, sync:false, graphics:'Auto', music:42, effects:38, sfx:false, track:0 };
+const defaults = { theme:'auto', time:1080, sync:false, graphics:'Auto', music:42, effects:38, sfx:false, track:0 };
 function load() {
   try { return {...defaults,...JSON.parse(localStorage.getItem('verse-2'))} } catch {return defaults}
 }
@@ -31,16 +31,21 @@ export default function FxProvider({children}) {
   const quality=prefs.graphics==='Auto' ? (weak?'Low':'Auto') : prefs.graphics;
   const full=!reduced && quality!=='Low';
   const time=prefs.sync?minutes:prefs.time;
-  const dark=prefs.theme==='system'?system:prefs.theme==='auto'?time<390||time>=1110:prefs.theme==='dark';
+  const dark=prefs.theme==='system'?system:prefs.theme==='auto'?time<390||time>=1080:prefs.theme==='dark';
   const update=patch=>set(prev=>({...prev,...patch}));
   useLayoutEffect(()=>{
     document.documentElement.dataset.fx=full?'full':'lite';
     document.documentElement.dataset.theme=dark?'dark':'light';
   },[dark,full]);
   useEffect(()=>{
-    try {localStorage.setItem('verse-2',JSON.stringify(prefs))}catch{/* optional */}
-    volumes(prefs.music,prefs.sfx?prefs.effects:0);
+    const save=()=>{try {localStorage.setItem('verse-2',JSON.stringify(prefs))}catch{/* optional */}};
+    const pending=setTimeout(save,120);
+    window.addEventListener('pagehide',save);
+    return ()=>{clearTimeout(pending);window.removeEventListener('pagehide',save)};
   },[prefs]);
+  useEffect(()=>{
+    volumes(prefs.music,prefs.sfx?prefs.effects:0);
+  },[prefs.music,prefs.sfx,prefs.effects]);
   useEffect(()=>{
     const id=setInterval(()=>setMinutes(indiaTime()),10000);
     const hover=e=>{
