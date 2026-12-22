@@ -183,7 +183,14 @@ function buildings(count, narrow) {
     const h = 3 + rand() * 7 + lane * (3 + rand() * 6);
     const d = 2.6 + rand() * 3;
     // phones get a tighter, taller street so it fills a narrow screen
-    offset.set([side * ((7 + lane * 7 + rand() * 2) * (narrow ? 0.62 : 1)), 0, (row / rows) * LENGTH + rand() * 3], i * 3);
+    offset.set(
+      [
+        side * ((7 + lane * 7 + rand() * 2) * (narrow ? 0.62 : 1)),
+        0,
+        (row / rows) * LENGTH + rand() * 3,
+      ],
+      i * 3,
+    );
     size.set([w * (narrow ? 0.75 : 1), h * (narrow ? 1.5 : 1), d], i * 3);
     seed[i] = rand();
   }
@@ -229,7 +236,7 @@ export function createCity(canvas, { quality, onReady, onFail }) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
-    antialias: !small && quality!=="Medium",
+    antialias: !small && quality !== 'Medium',
     powerPreference: 'high-performance',
   });
 
@@ -240,20 +247,24 @@ export function createCity(canvas, { quality, onReady, onFail }) {
   };
 
   // Start sharp, then step down if the device cannot keep up.
-  const ratios = [Math.min(window.devicePixelRatio || 1, small ? 1.4 : 1.6), 1, 0.7];
-  let level = quality==="Medium" ? 1 : 0;
+  const ratios = [
+    Math.min(window.devicePixelRatio || 1, quality === 'High' ? 2 : small ? 1.4 : 1.6),
+    1,
+    0.7,
+  ];
+  let level = quality === 'Medium' ? 1 : 0;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(62, 1, 0.5, 240);
 
   const uniforms = {
     uTime: { value: 0 },
-    uDay: {value:0},
+    uDay: { value: 0 },
     uLength: { value: LENGTH },
     uDot: { value: 6 },
   };
 
-  const b = buildings(quality==="Medium" ? 144 : small ? 180 : 270, small);
+  const b = buildings(quality === 'Medium' ? 144 : small ? 180 : 270, small);
   const buildingMat = new THREE.ShaderMaterial({
     uniforms,
     vertexShader: buildingVertex,
@@ -338,17 +349,17 @@ export function createCity(canvas, { quality, onReady, onFail }) {
       }
     }
 
-    uniforms.uDay.value=Number(canvas.dataset.day);
-    const paused=canvas.dataset.paused==='true';
-    if(!paused){
-      speed+=((canvas.dataset.boost==='true'?4:1)-speed)*(1-Math.exp(-delta/380));
-      uniforms.uTime.value += speed * delta / 1000;
+    uniforms.uDay.value = Number(canvas.dataset.day);
+    const paused = canvas.dataset.paused === 'true';
+    if (!paused) {
+      speed += ((canvas.dataset.boost === 'true' ? 4 : 1) - speed) * (1 - Math.exp(-delta / 380));
+      uniforms.uTime.value += (speed * delta) / 1000;
     }
     const ease = 1 - Math.pow(0.002, delta / 1000);
     pointer.sx += (pointer.x - pointer.sx) * ease;
     pointer.sy += (pointer.y - pointer.sy) * ease;
 
-    camera.position.set(pointer.sx * 2.4, 5.5 - (speed-1)*.82 - pointer.sy * 1.2 + scroll * 17, 20);
+    camera.position.set(pointer.sx * 2.4, 5.5 - (speed - 1) * 0.82 - pointer.sy * 1.2 + scroll * 17, 20);
     camera.lookAt(pointer.sx * 0.6, (small ? 6 : 8) - scroll * 3, -30);
     camera.rotateZ(-pointer.sx * 0.035);
 
@@ -361,7 +372,7 @@ export function createCity(canvas, { quality, onReady, onFail }) {
       ready = true;
       onReady();
     }
-    if(!paused) frame = requestAnimationFrame(render);
+    if (!paused) frame = requestAnimationFrame(render);
   };
 
   const start = () => {
@@ -376,22 +387,28 @@ export function createCity(canvas, { quality, onReady, onFail }) {
     pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
   };
   const onScroll = () => {
-    const rect=canvas.getBoundingClientRect();
-    scroll=Math.max(0, Math.min(.7,(window.innerHeight*.45 - rect.top - rect.height/2)/window.innerHeight));
+    const rect = canvas.getBoundingClientRect();
+    scroll = Math.max(
+      0,
+      Math.min(0.7, (window.innerHeight * 0.45 - rect.top - rect.height / 2) / window.innerHeight),
+    );
   };
   const onLost = (e) => {
     e.preventDefault();
     onFail();
   };
 
-  const config=new MutationObserver(start);
-  config.observe(canvas,{attributes:true,attributeFilter:['data-day','data-paused']});
+  const config = new MutationObserver(start);
+  config.observe(canvas, { attributes: true, attributeFilter: ['data-day', 'data-paused'] });
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     start();
   });
   observer.observe(canvas);
-  const sizer = new ResizeObserver(()=>{resize();start()});
+  const sizer = new ResizeObserver(() => {
+    resize();
+    start();
+  });
   sizer.observe(canvas);
 
   window.addEventListener('pointermove', onPointer, { passive: true });
@@ -413,7 +430,8 @@ export function createCity(canvas, { quality, onReady, onFail }) {
     window.removeEventListener('scroll', onScroll);
     document.removeEventListener('visibilitychange', start);
     canvas.removeEventListener('webglcontextlost', onLost);
-    for (const item of [b.geo, b.base, s.geo, s.base, gridGeo, buildingMat, streakMat, gridMat]) item.dispose();
+    for (const item of [b.geo, b.base, s.geo, s.base, gridGeo, buildingMat, streakMat, gridMat])
+      item.dispose();
     renderer.dispose();
   };
 }

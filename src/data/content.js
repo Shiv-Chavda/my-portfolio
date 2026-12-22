@@ -108,9 +108,13 @@ export const projects = [
     flow: ['Search', 'Node.js', 'MongoDB', 'Player'],
     title: 'Groove',
     tagline: 'A mobile music player with instant search',
-    tech: ['Flutter','Node.js','MongoDB'],
-    summary: 'A music streaming app with a catalog of over 500 songs. The key interaction is the one before playback, finding a track as you type.',
-    points: ['Debounced searches group rapid keystrokes into a single request so the server only sees the query once typing pauses.', 'The Flutter client requests matching tracks from a Node.js service backed by MongoDB.'],
+    tech: ['Flutter', 'Node.js', 'MongoDB'],
+    summary:
+      'A music streaming app with a catalog of over 500 songs. The key interaction is the one before playback, finding a track as you type.',
+    points: [
+      'Debounced searches group rapid keystrokes into a single request so the server only sees the query once typing pauses.',
+      'The Flutter client requests matching tracks from a Node.js service backed by MongoDB.',
+    ],
     github: 'https://github.com/Shiv-Chavda/Groove',
   },
   {
@@ -143,9 +147,38 @@ export const projects = [
 ];
 
 export const skills = [
-  { group: 'Languages', color: 'magenta', items: ['C', 'C++', 'Dart', 'JavaScript', 'TypeScript', 'Python', 'SQL', 'HTML', 'CSS'] },
-  { group: 'Frameworks', color: 'cyan', items: ['Flutter', 'Node.js', 'Express.js', 'React.js', 'FastAPI', 'Tailwind CSS'] },
-  { group: 'Databases', color: 'yellow', items: ['PostgreSQL', 'MongoDB', 'Redis', 'Firebase', 'Supabase', 'Neo4j', 'PostGIS', 'Qdrant'] },
-  { group: 'Tools and more', color: 'violet', items: ['Git and GitHub', 'Docker', 'Socket.IO and WebSockets', 'JWT', 'Postman', 'Apidog', 'Linux', 'REST APIs', 'RAG', 'Prometheus', 'Grafana', 'Slack', 'Jira'] },
+  {
+    group: 'Languages',
+    color: 'magenta',
+    items: ['C', 'C++', 'Dart', 'JavaScript', 'TypeScript', 'Python', 'SQL', 'HTML', 'CSS'],
+  },
+  {
+    group: 'Frameworks',
+    color: 'cyan',
+    items: ['Flutter', 'Node.js', 'Express.js', 'React.js', 'FastAPI', 'Tailwind CSS'],
+  },
+  {
+    group: 'Databases',
+    color: 'yellow',
+    items: ['PostgreSQL', 'MongoDB', 'Redis', 'Firebase', 'Supabase', 'Neo4j', 'PostGIS', 'Qdrant'],
+  },
+  {
+    group: 'Tools and more',
+    color: 'violet',
+    items: [
+      'Git and GitHub',
+      'Docker',
+      'Socket.IO and WebSockets',
+      'JWT',
+      'Postman',
+      'Apidog',
+      'Linux',
+      'REST APIs',
+      'RAG',
+      'Prometheus',
+      'Grafana',
+      'Slack',
+      'Jira',
+    ],
+  },
 ];
-

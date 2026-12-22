@@ -1,30 +1,36 @@
-# Shiv Chavda's portfolio
+# SHIV//VERSE
 
-A comic-verse themed portfolio built with React, Vite, Framer Motion and three.js.
+Shiv Chavda’s interactive engineering portfolio. React and Vite render an illustrated rooftop, project case studies, a playground and a contact form. The illustrations, fonts and synthesized music are local to the site.
 
-## Run it
+## Development
 
-```bash
-npm install
-npm run dev      # local development
-npm run build    # production build in dist/
-npm run lint
+Use Node 22.12+ or Node 24 and npm.
+
+```sh
+npm ci
+npm run dev
 ```
 
-## Edit the content
+## Verification
 
-All text (profile, projects, experience, skills) is in `src/data/content.js`.
+```sh
+npm run lint
+npm run build
+npx playwright install chromium
+npm test
+```
 
-- Set `profile.availability` to something like `'Open to work'` to show a badge in the hero.
-- Each project's cover art is drawn in `src/components/ProjectArt.jsx`, keyed by the project's `slug`.
+Playwright builds and serves the production bundle at port 4173. Set `CHROMIUM_PATH` to use an existing Chromium binary. The browser tests cover the scene, dock at seven viewport sizes, keyboard and audio controls, project demos, contact states and automated accessibility checks. GitHub and Formspree requests are intercepted in tests. For a manual graphics check, open Playground, choose Skyline and use Boost and Pause. Select Low under Settings to see the drawn fallback.
 
-## How it stays smooth
+## Editing
 
-- The 3D city (`src/three/city.js`) is downloaded only when effects are on, and animates on the graphics chip.
-- It lowers its resolution on slow devices, and falls back to a drawn skyline if that is not enough.
-- It pauses when off screen or when the tab is hidden.
-- Visitors who ask for reduced motion or data saving, and very low-end devices, start with effects off. The button in the header switches them.
+- Profile, résumé, links, experience, projects and skills live in `src/data/content.js`. Update the slug mapping in `src/components/ProjectArt.jsx` to add a project cover.
+- The rooftop blends three local illustrations from `public/verse`. Each has a smaller WebP variant. The 24-hour slider also controls the light in the 3D scene. The live clock stays on India Standard Time. The small clock beside the slider syncs the scene to IST.
+- Interface, graphics and volume preferences are stored under `verse-2` in local storage. Playback requires user interaction. The player title opens the track list and eight drum pads. Music and pad volume share one control. Interaction sounds have a separate switch and volume.
+- The city loads Three.js on demand, uses instanced buildings and shaders, pauses offscreen and reduces resolution under load. Reduced motion, data saving or Low graphics keep the illustrated skyline. The independently interactive CityBrain graph uses sample roads and the DoodleIt canvas is local.
+- Press `/` or Ctrl/Cmd+K to open the command palette. Type `help` for commands and `play` for the rooftop challenge. The two secret keyboard sequences are in `src/components/EasterEggs.jsx`.
+- GitHub activity uses public repositories and a session cache. Form submissions use the existing Formspree endpoint. No API keys are required.
 
-## Secret codes
+## Preview
 
-There are two. Type them on a keyboard.
+Changes on `portfolio-v2` receive branch previews from the connected Vercel project. Keep this branch separate from production until the design is approved.

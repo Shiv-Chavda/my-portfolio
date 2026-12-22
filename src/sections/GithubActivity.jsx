@@ -3,7 +3,7 @@ import Heading from '../components/Heading';
 import { profile } from '../data/content';
 
 const CACHE = 'gh-repos';
-const colors = ['#00e5ff', '#ff2e88', '#ffe14d', '#9b6bff', '#6dffa8', '#ff8a3d','#8c8ba0'];
+const colors = ['#00e5ff', '#ff2e88', '#ffe14d', '#9b6bff', '#6dffa8', '#ff8a3d', '#8c8ba0'];
 
 const ago = (date) => {
   const days = Math.max(0, Math.floor((Date.now() - new Date(date)) / 864e5));
@@ -20,11 +20,19 @@ async function loadRepos() {
   } catch {
     /* storage can be blocked */
   }
-  const res = await fetch(`https://api.github.com/users/${profile.githubUser}/repos?per_page=100&sort=pushed`);
+  const res = await fetch(
+    `https://api.github.com/users/${profile.githubUser}/repos?per_page=100&sort=pushed`,
+  );
   if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
   const repos = (await res.json())
     .filter((r) => !r.fork)
-    .map((r) => ({ name: r.name, url: r.html_url, language: r.language, pushed: r.pushed_at, about: r.description }));
+    .map((r) => ({
+      name: r.name,
+      url: r.html_url,
+      language: r.language,
+      pushed: r.pushed_at,
+      about: r.description,
+    }));
   try {
     sessionStorage.setItem(CACHE, JSON.stringify(repos));
   } catch {
@@ -56,10 +64,10 @@ export default function GithubActivity() {
   for (const r of repos ?? []) if (r.language) counts[r.language] = (counts[r.language] || 0) + 1;
   const languages = Object.entries(counts)
     .sort((a, b) => b[1] - a[1])
-    .slice(0, colors.length-1);
-  const total = Object.values(counts).reduce((sum,n)=>sum+n,0);
-  const other=total-languages.reduce((sum,[,n])=>sum+n,0);
-  if(other)languages.push(['Other',other]);
+    .slice(0, colors.length - 1);
+  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  const other = total - languages.reduce((sum, [, n]) => sum + n, 0);
+  if (other) languages.push(['Other', other]);
 
   return (
     <section id="github" className="section wrap" ref={ref}>
@@ -67,7 +75,9 @@ export default function GithubActivity() {
       {!repos && (
         <p className="panel plain">
           {failed ? '' : 'Loading repositories… '}
-          <a href={profile.github} target="_blank" rel="noreferrer">See all my work on GitHub</a>
+          <a href={profile.github} target="_blank" rel="noreferrer">
+            See all my work on GitHub
+          </a>
         </p>
       )}
       {repos && (
@@ -103,6 +113,9 @@ export default function GithubActivity() {
               </li>
             ))}
           </ul>
+          <a className="github-link" href={profile.github} target="_blank" rel="noreferrer">
+            More on GitHub ↗
+          </a>
         </>
       )}
     </section>

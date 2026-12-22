@@ -3,12 +3,15 @@ import { ExternalLink, X } from 'lucide-react';
 import ProjectArt from './ProjectArt';
 
 // A native <dialog> handles focus trapping, Escape and returning focus for us.
-export default function CaseStudy({ project, onClose, play }) {
+export default function CaseStudy({ project, onClose, play, openMusic }) {
   const ref = useRef(null);
 
   useEffect(() => {
     const dialog = ref.current;
-    if (project && !dialog.open) {dialog.showModal();dialog.scrollTop=0;}
+    if (project && !dialog.open) {
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    }
     if (!project && dialog.open) dialog.close();
   }, [project]);
 
@@ -22,7 +25,12 @@ export default function CaseStudy({ project, onClose, play }) {
     >
       {project && (
         <div className="case-page">
-          <button type="button" className="icon-btn case-close" onClick={() => ref.current.close()} aria-label="Close">
+          <button
+            type="button"
+            className="icon-btn case-close"
+            onClick={() => ref.current.close()}
+            aria-label="Close"
+          >
             <X size={22} aria-hidden="true" />
           </button>
           <div className="case-art">
@@ -31,7 +39,12 @@ export default function CaseStudy({ project, onClose, play }) {
           <div className="case-body">
             <h3 id="case-title">{project.title}</h3>
             <p className="case-summary">{project.summary}</p>
-            <ol aria-label="How it works" className="flow">{project.flow.map(step=><li key={step}>{step}</li>)}</ol><ul className="points">
+            <ol aria-label="How it works" className="flow">
+              {project.flow.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <ul className="points">
               {project.points.map((p) => (
                 <li key={p}>{p}</li>
               ))}
@@ -42,7 +55,28 @@ export default function CaseStudy({ project, onClose, play }) {
               ))}
             </ul>
             <div className="actions">
-               {['citybrain','doodleit'].includes(project.slug)&&<button className="btn btn-hot" onClick={()=>{ref.current.close();play(project.slug)}}>Try demo</button>}
+              {['citybrain', 'doodleit'].includes(project.slug) && (
+                <button
+                  className="btn btn-hot"
+                  onClick={() => {
+                    ref.current.close();
+                    play(project.slug);
+                  }}
+                >
+                  Try demo
+                </button>
+              )}
+              {project.slug === 'groove' && (
+                <button
+                  className="btn btn-hot"
+                  onClick={() => {
+                    ref.current.close();
+                    openMusic();
+                  }}
+                >
+                  Play the drum
+                </button>
+              )}
               {project.live && (
                 <a className="btn outline" href={project.live} target="_blank" rel="noreferrer">
                   <ExternalLink size={18} aria-hidden="true" />
