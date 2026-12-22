@@ -1,10 +1,12 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { FileText } from 'lucide-react';
+import { useFx } from '../fx/fxContext';
 import { profile } from '../data/content';
 import CityBackdrop from './CityBackdrop';
 import CopyEmail from './CopyEmail';
 
 export default function Hero({ onNavigate, zoro }) {
+  const { full } = useFx();
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 700], [0, 110]);
   const opacity = useTransform(scrollY, [0, 620], [1, 0]);
@@ -14,12 +16,20 @@ export default function Hero({ onNavigate, zoro }) {
   return (
     <header className="hero" id="top">
       {!zoro && <CityBackdrop />}
-      <motion.div className="hero-body wrap" style={{ y, opacity }}>
+      <motion.div className="hero-body wrap" style={full ? { y, opacity } : undefined}>
         {profile.availability && <p className="badge">{profile.availability}</p>}
         <h1 className="name">
-          <span className="name-line glitch" data-text={first}>{first}</span>
-          <span className="name-line name-last glitch" data-text={last}>{last}</span>
+          {zoro ? (
+            <span className="name-line zoro-shout">
+              {first}
+              <span className="sword-slash" />
+            </span>
+          ) : (
+            <span className="name-line glitch" data-text={first}>{first}</span>
+          )}{' '}
+          <span className={`name-line name-last ${zoro ? 'zoro-shout' : 'glitch'}`} data-text={last}>{last}</span>
         </h1>
+        {zoro && <p className="zoro-note">Nothing happened.</p>}
         <p className="caption">{profile.role}</p>
         <p className="hero-intro">{profile.intro}</p>
         <div className="actions">

@@ -252,6 +252,7 @@ img {
 
 .hero {
   position: relative;
+  z-index: 2;
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
@@ -315,6 +316,17 @@ img {
 
 .hero-body {
   padding-block: 96px 64px;
+}
+
+/* hidden codes keep their green */
+.name .zoro-shout {
+  width: fit-content;
+}
+
+.zoro-note {
+  margin-bottom: 1.25rem;
+  font: 1.5rem var(--tag);
+  color: #6dffa8;
 }
 
 .badge {
@@ -1147,6 +1159,8 @@ html[data-fx='full'] .case[open] {
   .project-3 { grid-column: span 6; }
   .repos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fx-toggle span { display: none; }
+  .project-0 .project-art,
+  .project-1 .project-art { height: auto; aspect-ratio: 5 / 3; }
 }
 
 @media (max-width: 860px) {

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Burst from './components/Burst';
 import EasterEggs from './components/EasterEggs';
 import Hero from './components/Hero';
@@ -27,6 +27,12 @@ export default function App() {
     el.setAttribute('tabindex', '-1');
     el.focus({ preventScroll: true });
   };
+
+  // sections are drawn by React, so honour links like /#projects once they exist
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+  }, []);
 
   // In full mode a halftone panel sweeps across and the page changes behind it.
   const navigate = (id) => {

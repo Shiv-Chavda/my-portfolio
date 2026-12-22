@@ -1,16 +1,30 @@
-# React + Vite
+# Shiv Chavda's portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A comic-verse themed portfolio built with React, Vite, Framer Motion and three.js.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev      # local development
+npm run build    # production build in dist/
+npm run lint
+```
 
-## React Compiler
+## Edit the content
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+All text (profile, projects, experience, skills) is in `src/data/content.js`.
 
-## Expanding the ESLint configuration
+- Set `profile.availability` to something like `'Open to work'` to show a badge in the hero.
+- Each project's cover art is drawn in `src/components/ProjectArt.jsx`, keyed by the project's `slug`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## How it stays smooth
+
+- The 3D city (`src/three/city.js`) is downloaded only when effects are on, and animates on the graphics chip.
+- It lowers its resolution on slow devices, and falls back to a drawn skyline if that is not enough.
+- It pauses when off screen or when the tab is hidden.
+- Visitors who ask for reduced motion or data saving, and very low-end devices, start with effects off. The button in the header switches them.
+
+## Secret codes
+
+There are two. Type them on a keyboard.

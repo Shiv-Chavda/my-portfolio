@@ -317,7 +317,8 @@ export function createCity(canvas, { onReady, onFail }) {
     // judge speed after warm up, in batches of 90 frames
     if (ready) {
       samples++;
-      if (delta > 28) slowFrames++;
+      // under 25 fps counts as slow, so 30 fps battery saver modes keep the city
+      if (delta > 40) slowFrames++;
       if (samples >= 90) {
         if (slowFrames > 45) {
           if (level < ratios.length - 1) {

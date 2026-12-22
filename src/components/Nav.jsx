@@ -34,10 +34,13 @@ export default function Nav({ onNavigate }) {
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
     const wide = window.matchMedia('(min-width: 861px)');
     const onWide = () => wide.matches && setOpen(false);
+    const behind = document.querySelectorAll('.hero, .tape-clip, #main, .footer');
+    behind.forEach((el) => (el.inert = true));
     document.documentElement.classList.add('menu-open');
     window.addEventListener('keydown', onKey);
     wide.addEventListener('change', onWide);
     return () => {
+      behind.forEach((el) => (el.inert = false));
       document.documentElement.classList.remove('menu-open');
       window.removeEventListener('keydown', onKey);
       wide.removeEventListener('change', onWide);
