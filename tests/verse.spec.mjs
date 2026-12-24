@@ -99,7 +99,7 @@ test('automated accessibility scan on both palettes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    if (width === 390) await button(page, 'Light mode').click();
+    if (width === 390) await button(page, 'Dark mode').click();
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
       .analyze();

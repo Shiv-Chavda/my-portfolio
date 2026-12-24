@@ -5,7 +5,7 @@ import { play, sound, stop, tracks, unlock, volumes } from './audio';
 
 const defaults = {
   theme: 'auto',
-  time: 1080,
+  time: 720,
   sync: false,
   graphics: 'Auto',
   music: 42,

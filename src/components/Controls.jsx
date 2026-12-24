@@ -18,8 +18,8 @@ import {
   UserRound,
   Mail,
   SquareTerminal,
-
   Radio,
+  Wrench,
   BriefcaseBusiness,
 } from 'lucide-react';
 import { useFx } from '../fx/fxContext';
@@ -51,25 +51,27 @@ export function Bar({ open }) {
       <a href="#top" className="brand" aria-label="Shiv Verse home">
         SHIV<b>//</b>VERSE
       </a>
-      <div className="tools glass">
+      <div className="utilities">
         <Clock />
-        <button
-          onClick={toggleSound}
-          aria-label={prefs.sfx ? 'Mute effects' : 'Enable effects'}
-          title="Sound effects"
-        >
-          {prefs.sfx ? <Volume2 /> : <VolumeX />}
-        </button>
-        <button
-          data-swing
-          onClick={() => theme(dark ? 'light' : 'dark')}
-          aria-label={dark ? 'Light mode' : 'Dark mode'}
-        >
-          {dark ? <Sun /> : <Moon />}
-        </button>
-        <button aria-label="Settings" onClick={() => open('Settings')}>
-          <SlidersHorizontal />
-        </button>
+        <div className="tools glass">
+          <button
+            onClick={toggleSound}
+            aria-label={prefs.sfx ? 'Mute effects' : 'Enable effects'}
+            title="Sound effects"
+          >
+            {prefs.sfx ? <Volume2 /> : <VolumeX />}
+          </button>
+          <button
+            data-swing
+            onClick={() => theme(dark ? 'light' : 'dark')}
+            aria-label={dark ? 'Light mode' : 'Dark mode'}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </button>
+          <button aria-label="Settings" onClick={() => open('Settings')}>
+            <SlidersHorizontal />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -200,10 +202,11 @@ const links = [
   ['about', 'About', UserRound],
   ['experience', 'Experience', BriefcaseBusiness],
 
+  ['skills', 'Toolkit', Wrench],
   ['contact', 'Contact', Mail],
 ];
 export function Dock({ open }) {
-  const { playing, full } = useFx();
+  const { playing } = useFx();
   const [active, set] = useState('top');
   useEffect(() => {
     const sections = links.map(([id]) => document.getElementById(id));
@@ -218,22 +221,9 @@ export function Dock({ open }) {
     window.addEventListener('scroll', scroll, { passive: true });
     return () => window.removeEventListener('scroll', scroll);
   }, []);
-  function sweep(e) {
-    if (!full || !e.target.closest('a') || e.target.closest('[aria-current]')) return;
-    document
-      .querySelector('.sweep')
-      ?.animate(
-        [
-          { transform: 'translateX(-90vw) skew(-32deg)' },
-          { transform: 'translateX(140vw) skew(-32deg)' },
-        ],
-        { duration: 450, easing: 'ease-in-out' },
-      );
-  }
   return (
     <>
-      <div className="sweep" aria-hidden="true" />
-      <nav onClick={sweep} className="dock glass" aria-label="Portfolio">
+      <nav className="dock glass" aria-label="Portfolio">
         {links.map(([id, label, Icon]) => (
           <a
             key={id}

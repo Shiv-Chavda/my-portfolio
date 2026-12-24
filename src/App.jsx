@@ -1,3 +1,4 @@
+import Thread from './components/Thread';
 
 import EasterEggs from './components/EasterEggs';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -72,6 +73,7 @@ export default function App() {
         Skip to work
       </a>
       <Hero open={open} />
+      <Thread />
       <div className="rail">
         <Dock open={open} />
       </div>

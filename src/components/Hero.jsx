@@ -1,105 +1,119 @@
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Mail, Pause, Play } from 'lucide-react';
 import { profile } from '../data/content';
 import { Bar, Player, TimeSlider } from './Controls';
+import { Github, Linkedin } from './Marks';
+import Spider from './Spider';
+import Particles from './Particles';
 import { useFx } from '../fx/fxContext';
-
-const ramp = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
-function Skyline() {
-  const { time, full } = useFx();
-  const h = time / 60;
-  const night = 1 - ramp(h, 4.5, 6.5) + ramp(h, 18, 21);
-  const day = ramp(h, 6.5, 10) * (1 - ramp(h, 14, 18));
-  function move(e) {
-    if (!full || e.pointerType === 'touch') return;
-    e.currentTarget.style.setProperty('--px', (e.clientX / innerWidth - 0.5) * -20 + 'px');
-    e.currentTarget.style.setProperty('--py', (e.clientY / innerHeight - 0.5) * -14 + 'px');
-  }
+const roles = ['Software Developer', 'Full Stack Developer', 'Flutter Developer', 'Backend Developer'];
+function Roles() {
+  const [index, set] = useState(0);
+  const { full } = useFx();
+  const [paused, pause] = useState(false);
+  const ref = useRef();
+  useEffect(() => {
+    if (!full || paused) return;
+    let id;
+    const observer = new IntersectionObserver(([entry]) => {
+      clearInterval(id);
+      if (entry.isIntersecting) id = setInterval(() => set((i) => (i + 1) % roles.length), 3300);
+    });
+    observer.observe(ref.current);
+    return () => {
+      clearInterval(id);
+      observer.disconnect();
+    };
+  }, [full, paused]);
   return (
-    <div className="sky" aria-hidden="true" onPointerMove={move}>
-      <div className="photos">
-        <img
-          alt=""
-          src="/verse/dusk.webp"
-          srcSet="/verse/dusk-small.webp 1280w, /verse/dusk.webp 1838w"
-          sizes="(max-width:700px) 600px, 100vw"
-          fetchPriority="high"
-        />
-        <img
-          alt=""
-          fetchPriority={night > 0 ? 'high' : 'low'}
-          src="/verse/night.webp"
-          srcSet="/verse/night-small.webp 1280w, /verse/night.webp 1838w"
-          sizes="(max-width:700px) 600px, 100vw"
-          style={{ opacity: night }}
-        />
-        <img
-          alt=""
-          fetchPriority={day > 0 ? 'high' : 'low'}
-          src="/verse/day.webp"
-          srcSet="/verse/day-small.webp 1280w, /verse/day.webp 1838w"
-          sizes="(max-width:700px) 600px, 100vw"
-          style={{ opacity: day }}
-        />
-        <div
-          className="air"
-          style={{
-            background: h < 12 ? '#ffdc86' : '#601cba',
-            opacity: Math.abs(Math.sin((h * Math.PI) / 12)) * (h < 12 ? 0.25 : 0.09),
-          }}
-        />
-      </div>
-      <div className="shade" />
+    <div ref={ref} className="role">
+      I’m a{' '}
+      <button
+        className={'role-swap effect-' + index}
+        onClick={() => {
+          set((i) => (i + 1) % roles.length);
+          pause(true);
+        }}
+        aria-label={roles[index] + '. Show next role'}
+      >
+        <span key={index}>
+          {roles[index]}
+          <svg aria-hidden="true" viewBox="0 0 240 13" preserveAspectRatio="none">
+            <path d="M2 9Q87 -2 237 6Q169 6 141 11" />
+          </svg>
+        </span>
+      </button>
       {full && (
-        <div className="sparks">
-          {Array.from({ length: 25 }, (_, i) => (
-            <i
-              key={i}
-              style={{
-                left: ((i * 41) % 101) + '%',
-                top: ((i * 67) % 100) + '%',
-                animationDelay: -i * 0.817 + 's',
-                animationDuration: 5 + (i % 6) + 's',
-              }}
-            />
-          ))}
-        </div>
+        <button
+          className="freeze"
+          onClick={() => pause(!paused)}
+          aria-label={paused ? 'Resume changing roles' : 'Pause changing roles'}
+        >
+          {paused ? <Play /> : <Pause />}
+        </button>
       )}
     </div>
   );
 }
 export default function Hero({ open }) {
   return (
-    <header className="hero" id="top">
-      <Skyline />
-      <Bar open={open} />
-      <div className="intro">
-        <div className="hello">
-          Hey, I’m
-          <svg viewBox="0 0 80 36" aria-hidden="true">
-            <path d="M3 9Q36 2 67 26L55 25M68 27L64 15" />
-          </svg>
+    <header id="top" className="hero">
+      <Particles />
+      <div className="wrap">
+        <Bar open={open} />
+        <div className="intro">
+          <Spider />
+          <div className="hello">
+            Hey, I’m
+            <svg viewBox="0 0 74 36" aria-hidden="true">
+              <path d="M2 8Q36 -1 63 27L49 25M63 27L61 14" />
+            </svg>
+          </div>
+          <h1>
+            Shiv <span>Chavda</span>
+            <svg viewBox="0 0 60 56" aria-hidden="true">
+              <path d="M8 32L17 6L22 9L12 32ZM17 39L47 17L50 22L20 42ZM22 48L52 44L51 50L22 51Z" />
+            </svg>
+          </h1>
+          <Roles />
+          <p>
+            I build mobile apps with <b>Flutter</b> and the services behind them with <b>Node.js</b> and{' '}
+            <b>Python</b>. Based in Gujarat, India.
+          </p>
+          <div className="actions">
+            <a href="#contact" className="btn btn-hot">
+              <Mail />
+              Get in touch
+            </a>
+            <a href={profile.resume} className="btn outline" target="_blank" rel="noreferrer">
+              Résumé <ArrowUpRight />
+            </a>
+            <div className="social">
+              <a
+                aria-label="GitHub"
+                title="GitHub"
+                href={profile.github}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Github />
+              </a>
+              <a
+                aria-label="LinkedIn"
+                title="LinkedIn"
+                href={profile.linkedin}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Linkedin />
+              </a>
+            </div>
+          </div>
+          <div className="horizon">
+            <Player open={open} />
+            <TimeSlider />
+          </div>
         </div>
-        <h1 aria-label="Shiv Chavda">
-          <span>Shiv</span> <span>Chavda</span>
-        </h1>
-        <div className="role">Software Engineer</div>
-        <p>
-          I build mobile apps, real-time systems
-          <br />
-          and interactive experiences.
-        </p>
-        <div className="actions">
-          <a href="#projects" data-swing className="btn btn-hot">
-            View projects <ArrowDownRight />
-          </a>
-          <a className="btn outline" href={profile.resume} target="_blank" rel="noreferrer">
-            Résumé <ArrowUpRight />
-          </a>
-        </div>
-      </div>
-      <div className="horizon">
-        <Player open={open} />
-        <TimeSlider />
       </div>
     </header>
   );
