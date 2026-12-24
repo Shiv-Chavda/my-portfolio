@@ -15,7 +15,23 @@ const defaults = {
 };
 function load() {
   try {
-    return { ...defaults, ...JSON.parse(localStorage.getItem('verse-2')) };
+    const saved = JSON.parse(localStorage.getItem('verse-2'));
+    const result = { ...defaults };
+    for (const key of Object.keys(defaults))
+      if (typeof saved?.[key] === typeof defaults[key]) result[key] = saved[key];
+    // There is no separate override panel any more. Migrate pinned themes
+    // to a matching time and restore audible effects for old zero-volume saves.
+    if (!result.sync && result.theme !== 'auto') {
+      const dark =
+        result.theme === 'system'
+          ? matchMedia('(prefers-color-scheme: dark)').matches
+          : result.theme === 'dark';
+      result.time = dark ? 1320 : 720;
+    }
+    result.theme = 'auto';
+    result.graphics = 'Auto';
+    if (!result.effects) result.effects = defaults.effects;
+    return result;
   } catch {
     return defaults;
   }
@@ -39,18 +55,12 @@ export default function FxProvider({ children }) {
 
   const [minutes, setMinutes] = useState(indiaTime);
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
-  const system = useMedia('(prefers-color-scheme: dark)');
   const weak =
     navigator.connection?.saveData || navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2;
   const quality = prefs.graphics === 'Auto' ? (weak ? 'Low' : 'Auto') : prefs.graphics;
   const full = !reduced && quality !== 'Low';
   const time = prefs.sync ? minutes : prefs.time;
-  const dark =
-    prefs.theme === 'system'
-      ? system
-      : prefs.theme === 'auto'
-        ? time < 390 || time >= 1080
-        : prefs.theme === 'dark';
+  const dark = time < 390 || time >= 1080;
   const update = (patch) => set((prev) => ({ ...prev, ...patch }));
   useLayoutEffect(() => {
     document.documentElement.dataset.fx = full ? 'full' : 'lite';
@@ -141,7 +151,18 @@ export default function FxProvider({ children }) {
       );
       return;
     }
-    document.startViewTransition(() => flushSync(change));
+    const turn = document.startViewTransition(() => flushSync(change));
+    turn.finished.then(() => {
+      if (root.dataset.fx !== 'full' || scrollY > 100) return;
+      document.querySelector('.intro h1')?.animate(
+        [
+          { filter: 'drop-shadow(-5px 0 #ff2f53) drop-shadow(4px 1px #15d6db)', translate: '2px 0' },
+          { filter: 'drop-shadow(2px 1px #ff2f53) drop-shadow(-2px 0 #15d6db)', translate: '-2px 0' },
+          { filter: 'none', translate: '0 0' },
+        ],
+        { duration: 190, easing: 'steps(5)' },
+      );
+    });
   }
   function toggleSound() {
     if (!prefs.sfx && unlock()) {

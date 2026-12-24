@@ -10,6 +10,7 @@ import About from './sections/About';
 import Contact from './sections/Contact';
 import Experience from './sections/Experience';
 import GithubActivity from './sections/GithubActivity';
+import CaseStudy from './components/CaseStudy';
 import Projects from './sections/Projects';
 import Skills from './sections/Skills';
 
@@ -44,6 +45,7 @@ function Overlay({ name, close, open }) {
   );
 }
 export default function App() {
+  const [project, setProject] = useState(null);
   const [panel, open] = useState('');
   useEffect(() => {
     const hash = location.hash.slice(1);
@@ -76,10 +78,10 @@ export default function App() {
       <EasterEggs />
       <Burst />
       <main>
-        <Projects openMusic={() => open('Steel drum')} />
+        <Projects onProject={setProject} />
         <About />
         <Experience />
-        <Skills />
+        <Skills onProject={setProject} />
 
         <GithubActivity />
         <Contact />
@@ -90,6 +92,11 @@ export default function App() {
           Back to top <ArrowUp size={16} />
         </a>
       </footer>
+      <CaseStudy
+        project={project}
+        onClose={() => setProject(null)}
+        openMusic={() => open('Steel drum')}
+      />
       {panel && <Overlay key={panel} name={panel} open={open} close={() => open('')} />}
     </>
   );

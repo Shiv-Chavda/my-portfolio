@@ -479,3 +479,14 @@
     height: 70vh;
   }
 }
+.liquid.dock :is(button, a) {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.liquid.dock:has([data-preview]) span {
+  opacity: 0;
+}
+.liquid.dock:has([data-preview]) [data-preview] span {
+  opacity: 1;
+}

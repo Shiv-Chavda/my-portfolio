@@ -180,19 +180,13 @@ html:has(dialog[open]) {
   background: #121222dd;
   color: #fff;
 }
-.preferences label,
-.inside label,
-.option {
+.inside label {
   display: flex;
   gap: 12px;
   align-items: center;
   justify-content: space-between;
   min-height: 58px;
   border-bottom: 1px solid #ffffff24;
-}
-.preferences .time-panel {
-  margin-top: 20px;
-  width: 100%;
 }
 input,
 select,
@@ -208,20 +202,6 @@ select {
 }
 .inside label input[type='range'] {
   max-width: 48%;
-}
-.option {
-  width: 100%;
-  justify-content: start;
-  text-align: left;
-}
-.option:hover {
-  color: var(--aqua);
-}
-.option small {
-  margin-left: auto;
-}
-.player.large {
-  justify-content: center;
 }
 [data-fx='lite'] *,
 [data-fx='lite'] *:before,
@@ -387,9 +367,6 @@ select {
     border-radius: 12px;
     padding: 9px 0;
     gap: 6px;
-  }
-  .inside .option {
-    min-height: 48px;
   }
 }
 .wrap {

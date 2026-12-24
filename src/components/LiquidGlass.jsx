@@ -9,6 +9,8 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
     const element = root.current;
     const controls = [...element.querySelectorAll(':scope > a,:scope > button')];
     const bubble = element.querySelector('.lens');
+    let swipe,
+      cancelClickUntil = 0;
     let pos,
       target,
       speed = 0,
@@ -45,10 +47,21 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
     }
     function show(e) {
       const el = e.target.closest('a,button');
-      const i = controls.indexOf(el);
-      if (i < 0) return;
+      let i = controls.indexOf(el);
       const rect = element.getBoundingClientRect();
-      let dx = e.type === 'focusin' ? 0 : e.clientX - rect.left - centers[i];
+      if (e.type === 'pointerdown' && e.pointerType === 'touch' && element.matches('.dock') && i >= 0) {
+        swipe = { id: e.pointerId, startX: e.clientX };
+        el.setPointerCapture(e.pointerId);
+      }
+      if (swipe && swipe.id === e.pointerId && e.type === 'pointermove') {
+        const distance = (j) => Math.abs(e.clientX - rect.left - centers[j]);
+        i = centers.reduce((best, _, j) => (distance(j) < distance(best) ? j : best), 0);
+        swipe.index = i;
+        swipe.moved ||= Math.abs(e.clientX - swipe.startX) > 13;
+        controls.forEach((node, j) => node.toggleAttribute('data-preview', j === i));
+      }
+      if (i < 0) return;
+      const dx = e.type === 'focusin' ? 0 : e.clientX - rect.left - centers[i];
       target = centers[i] + Math.max(-8, Math.min(8, dx * 0.4));
       if (!element.hasAttribute('data-lens')) {
         pos = target;
@@ -60,10 +73,12 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
       if (!frame) draw();
     }
     function hide() {
+      swipe = null;
       element.removeAttribute('data-lens');
       cancelAnimationFrame(frame);
       frame = 0;
       controls.forEach((el) => {
+        el.removeAttribute('data-preview');
         el.style.removeProperty('--zoom');
         el.style.removeProperty('--shift');
       });
@@ -79,11 +94,33 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
       pointercancel: hide,
       focusout: hide,
       pointerup: (e) => {
-        if (e.pointerType === 'touch') hide();
+        if (e.pointerType !== 'touch') return;
+        if (swipe?.moved && swipe.id === e.pointerId) {
+          cancelClickUntil = performance.now() + 420;
+          const rect = element.getBoundingClientRect();
+          if (
+            e.clientY >= rect.top - 24 &&
+            e.clientY <= rect.bottom + 24 &&
+            e.clientX >= rect.left &&
+            e.clientX <= rect.right
+          )
+            controls[swipe.index].click();
+        }
+        hide();
       },
     };
+    // Ignore the browser's compatibility click on the starting icon after a swipe.
+    const cancelDuplicate = (e) => {
+      if (e.detail && performance.now() < cancelClickUntil) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        cancelClickUntil = 0;
+      }
+    };
+    element.addEventListener('click', cancelDuplicate, true);
     for (const [key, fn] of Object.entries(events)) element.addEventListener(key, fn);
     return () => {
+      element.removeEventListener('click', cancelDuplicate, true);
       observer.disconnect();
       hide();
       for (const [key, fn] of Object.entries(events)) element.removeEventListener(key, fn);

@@ -312,3 +312,106 @@ test('Pip crosses the viewport and rejoins the web after scrolling', async ({ pa
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(async () => (await spider.boundingBox()).y).toBeLessThan(30);
 });
+
+test('all four strands open the corresponding case study and return focus', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const links = ['Groove', 'YtMate', 'CityBrain', 'DoodleIt'];
+  for (const [i, name] of links.entries()) {
+    const strand = page.locator('.stack-web button').nth(i);
+    await strand.click();
+    await expect(strand).toHaveAttribute('aria-pressed', 'true');
+    const link = button(page, 'Explore ' + name);
+    await link.click();
+    await expect(page.getByRole('dialog')).toContainText(name);
+    await page.keyboard.press('Escape');
+    await expect(link).toBeFocused();
+  }
+});
+
+test('steel project tones and sampled foley respect the sound switch', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => {
+    window.notesPlayed = [];
+    window.samplesPlayed = [];
+    // The live value can still be the oscillator's default until the renderer
+    // advances to the next audio block. Observe the scheduled strike instead.
+    const scheduled = new WeakMap();
+    const setValue = AudioParam.prototype.setValueAtTime;
+    AudioParam.prototype.setValueAtTime = function (...args) {
+      scheduled.set(this, args[0]);
+      return setValue.apply(this, args);
+    };
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (...args) {
+      window.notesPlayed.push(scheduled.get(this.frequency));
+      return start.apply(this, args);
+    };
+    const source = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      window.samplesPlayed.push(this.buffer.duration);
+      return source.apply(this, args);
+    };
+  });
+  const projects = page.locator('.project');
+  await projects.first().hover();
+  expect(await page.evaluate(() => window.notesPlayed)).toEqual([]);
+  await button(page, 'Enable effects').click();
+  await page.waitForFunction(
+    () => performance.getEntriesByType('resource').filter((r) => r.name.includes('/sfx/')).length === 4,
+  );
+  await page.locator('#projects').evaluate((el) => el.scrollIntoView());
+  await page.mouse.move(5, 5);
+  await page.evaluate(() => {
+    window.notesPlayed = [];
+  });
+  for (let i = 0; i < 6; i++) await projects.nth(i).hover();
+  const tones = await page.evaluate(() => window.notesPlayed);
+  expect(tones.length).toBe(18);
+  expect(new Set(tones.filter((_, i) => i % 3 === 0)).size).toBe(6);
+  await button(page, 'Swap portrait').click();
+  await expect.poll(() => page.evaluate(() => window.samplesPlayed.some((d) => d > 0.42))).toBe(true);
+  await button(page, 'Mute effects').click();
+  const count = await page.evaluate(() => window.notesPlayed.length);
+  await projects.first().hover();
+  expect(await page.evaluate(() => window.notesPlayed.length)).toBe(count);
+});
+
+test('comic bursts are transient and respect motion preferences', async ({ page }) => {
+  await page.evaluate(() => {
+    window.bursts = [];
+    new MutationObserver((records) => {
+      for (const r of records)
+        for (const n of r.addedNodes) if (n.className === 'ink-pop') window.bursts.push(n.textContent);
+    }).observe(document.body, { childList: true });
+  });
+  await page.locator('.hello').click();
+  await page.locator('.hello').click();
+  expect(await page.evaluate(() => window.bursts)).toEqual(['POW!', 'BAM!']);
+  await expect(page.locator('.ink-pop')).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('html')).toHaveAttribute('data-fx', 'lite');
+  await page.locator('.hello').click();
+  expect(await page.evaluate(() => window.bursts)).toHaveLength(2);
+});
+
+test.describe('phone gestures', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test('sliding the glass lens selects the destination and a tap still works', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const touch = await page.context().newCDPSession(page);
+    const dock = page.locator('.dock');
+    const first = await dock.locator('a').first().boundingBox();
+    const last = await dock.locator('a[href="#experience"]').boundingBox();
+    const point = (t) => ({
+      x: first.x + first.width / 2 + (last.x - first.x) * t,
+      y: first.y + first.height / 2,
+    });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(0)] });
+    for (let i = 1; i <= 5; i++)
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(i / 5)] });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(page).toHaveURL(/#experience$/);
+    await dock.locator('a[href="#projects"]').tap();
+    await expect(page).toHaveURL(/#projects$/);
+  });
+});

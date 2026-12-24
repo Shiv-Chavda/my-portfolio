@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { ArrowUpRight, LayoutGrid, List } from 'lucide-react';
-import CaseStudy from '../components/CaseStudy';
 import Heading from '../components/Heading';
 import ProjectArt from '../components/ProjectArt';
 import { projects } from '../data/content';
 
-export default function Projects({ openMusic }) {
-  const [open, setOpen] = useState(null);
+export default function Projects({ onProject }) {
   const [list, setList] = useState(false);
   return (
     <section id="projects" className="section wrap">
@@ -27,7 +25,7 @@ export default function Projects({ openMusic }) {
             key={p.slug}
             className="project"
             data-pad={i}
-            onClick={() => setOpen(p)}
+            onClick={() => onProject(p)}
             aria-haspopup="dialog"
           >
             <span className="project-art">
@@ -46,7 +44,6 @@ export default function Projects({ openMusic }) {
           </button>
         ))}
       </div>
-      <CaseStudy project={open} onClose={() => setOpen(null)} openMusic={openMusic} />
     </section>
   );
 }
