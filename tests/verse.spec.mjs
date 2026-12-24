@@ -37,19 +37,19 @@ test('scene time, live clock, manual override and saved preferences', async ({ p
   await button(page, 'Sync with India time').first().click();
   await expect(button(page, 'Sync with India time').first()).toHaveAttribute('aria-pressed', 'true');
 });
-test('keyboard terminal and opt-in soundtrack', async ({ page }) => {
+test('keyboard terminal and opt-in effects', async ({ page }) => {
   await button(page, 'Enable effects').click();
-  await button(page, 'Play music').click();
-  await button(page, 'Next track').click();
-  await expect(page.locator('.song')).toContainText('Neon Detour');
-  await button(page, 'Pause music').click();
+  await expect(button(page, 'Mute effects')).toBeVisible();
+  await button(page, 'Play steel drum').click();
+  await expect(page.locator('.notes button')).toHaveCount(8);
+  await page.keyboard.press('Escape');
   await page.keyboard.press('Control+k');
   const input = page.getByLabel('Command');
-  await input.fill('sou');
+  await input.fill('dr');
   await input.press('Tab');
-  await expect(input).toHaveValue('soundtrack');
+  await expect(input).toHaveValue('drum');
   await input.press('Enter');
-  await expect(page.locator('.modal')).toContainText('Soundtrack');
+  await expect(page.locator('.modal')).toContainText('Steel drum');
   await page.keyboard.press('Escape');
   await page.keyboard.type('santoryu');
   await expect(page.locator('.secret')).toBeVisible();
@@ -167,9 +167,7 @@ test('the introduction cycles roles without shifting the actions and lets visito
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await expect(page.locator('.hero img, #playground')).toHaveCount(0);
-  await button(page, 'Settings').click();
-  await page.getByLabel('Graphics').selectOption('High');
-  await button(page, 'Close').click();
+  await expect(button(page, 'Settings')).toHaveCount(0);
   const role = page.locator('.role-swap');
   const initial = await role.textContent();
   const position = await page.locator('.intro .actions').boundingBox();

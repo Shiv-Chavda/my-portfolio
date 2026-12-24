@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { tongues } from './pads';
 import { FxContext } from './fxContext';
-import { play, sound, stop, tracks, unlock, volumes } from './audio';
+import { prime, sound, strike, unlock, volumes } from './audio';
 
 const defaults = {
   theme: 'auto',
@@ -11,7 +12,6 @@ const defaults = {
   music: 42,
   effects: 38,
   sfx: false,
-  track: 0,
 };
 function load() {
   try {
@@ -36,7 +36,7 @@ function indiaTime() {
 }
 export default function FxProvider({ children }) {
   const [prefs, set] = useState(load);
-  const [playing, setPlaying] = useState(false);
+
   const [minutes, setMinutes] = useState(indiaTime);
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
   const system = useMedia('(prefers-color-scheme: dark)');
@@ -77,58 +77,71 @@ export default function FxProvider({ children }) {
   }, [prefs.music, prefs.sfx, prefs.effects]);
   useEffect(() => {
     const id = setInterval(() => setMinutes(indiaTime()), 10000);
+    const target = (e) => e.target.closest('button,a,summary');
+    const projectTone = (el) => {
+      const pad = tongues[Number(el.dataset.pad)];
+      if (pad) strike(pad[1], prefs.effects, true);
+    };
     const hover = (e) => {
-      if (!prefs.sfx) return;
-      const el = e.target.closest('button,a,summary');
+      const el = target(e);
       if (
-        e.pointerType === 'mouse' &&
-        !e.target.closest('.notes') &&
-        el &&
-        !el.contains(e.relatedTarget)
+        !prefs.sfx ||
+        e.pointerType !== 'mouse' ||
+        !el ||
+        el.contains(e.relatedTarget) ||
+        el.closest('.notes')
       )
-        sound('hover');
+        return;
+      if (el.matches('.project')) projectTone(el);
+      else if (el.closest('#skills,#experience,.cover')) sound('paper', 1.5, 0.25, true);
+      else if (el.closest('.dock,.tools')) sound('glass', 1.35, 0.27, true);
+      else if (el.closest('#github,#contact')) sound('glass', 0.85, 0.26, true);
+      else sound('paper', 2, 0.18, true);
     };
     const click = (e) => {
-      if (e.target.closest('.notes') || !e.target.closest('button,a,summary') || !prefs.sfx) return;
+      const el = target(e);
+      if (!prefs.sfx || !el || el.closest('.notes,.swing,[data-mute]')) return;
       unlock();
       volumes(prefs.music, prefs.effects);
-      sound(e.target.closest('[data-swing]') ? 'swing' : 'click');
+      if (el.matches('.project')) {
+        if (e.pointerType !== 'mouse') projectTone(el);
+        else sound('paper');
+      } else if (el.matches('.cover'))
+        sound('peel', el.getAttribute('aria-pressed') === 'true' ? 1.28 : 1, 1.15);
+      else if (el.closest('[data-swing],.thread')) sound('sling');
+      else if (el.closest('#skills,#experience')) sound('paper', 0.85);
+      else sound('glass');
     };
+    function start() {
+      if (prefs.sfx) {
+        prime();
+        volumes(prefs.music, prefs.effects);
+      }
+    }
+    document.addEventListener('pointerdown', start, { once: true, capture: true });
     document.addEventListener('pointerover', hover);
     document.addEventListener('click', click, true);
     return () => {
       clearInterval(id);
+      document.removeEventListener('pointerdown', start, true);
       document.removeEventListener('pointerover', hover);
       document.removeEventListener('click', click, true);
     };
   }, [prefs.sfx, prefs.music, prefs.effects]);
-  useEffect(() => stop, []);
   function theme(value) {
     if (!full || !document.startViewTransition) return update({ theme: value });
     document.startViewTransition(() => flushSync(() => update({ theme: value })));
   }
   function toggleSound() {
     if (!prefs.sfx && unlock()) {
+      prime();
       volumes(prefs.music, prefs.effects);
-      sound('click');
+      sound('glass');
     }
     update({ sfx: !prefs.sfx });
   }
-  function music(index) {
-    const next = (index + tracks.length) % tracks.length;
-    if (playing && next === prefs.track) {
-      stop();
-      setPlaying(false);
-      return;
-    }
-    update({ track: next });
-    setPlaying(play(next));
-    volumes(prefs.music, prefs.sfx ? prefs.effects : 0);
-  }
   return (
-    <FxContext.Provider
-      value={{ prefs, update, dark, full, time, theme, quality, playing, music, toggleSound }}
-    >
+    <FxContext.Provider value={{ prefs, update, dark, full, time, theme, quality, toggleSound }}>
       {children}
     </FxContext.Provider>
   );

@@ -6,8 +6,7 @@ const commands = [
   'help',
   ...destinations,
   'resume',
-  'settings',
-  'soundtrack',
+  'drum',
   'theme',
   'midnight',
   'sunrise',
@@ -48,11 +47,8 @@ export default function Console({ open, close }) {
       return;
     }
     switch (name) {
-      case 'settings':
-        open('Settings');
-        break;
-      case 'soundtrack':
-        open('Soundtrack');
+      case 'drum':
+        open('Steel drum');
         break;
       case 'resume':
         window.open(profile.resume, '_blank', 'noopener,noreferrer');
@@ -110,9 +106,7 @@ export default function Console({ open, close }) {
         />
       </form>
       <div className="choice">
-        {(text ? matches
-            : ['projects', 'about', 'email', 'theme', 'soundtrack', 'settings', 'help']
-        ).map((name) => (
+        {(text ? matches : ['projects', 'about', 'email', 'theme', 'drum', 'help']).map((name) => (
           <button key={name} onClick={() => run(name)}>
             {name}
           </button>

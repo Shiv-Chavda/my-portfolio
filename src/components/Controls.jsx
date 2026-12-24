@@ -5,25 +5,19 @@ import {
   Sun,
   Sunset,
   Sunrise,
-  SkipForward,
-  SkipBack,
-  Play,
-  Pause,
   Clock3,
   Volume2,
   VolumeX,
-  SlidersHorizontal,
+  Drum,
   House,
   Layers,
   UserRound,
   Mail,
   SquareTerminal,
-  Radio,
   Wrench,
   BriefcaseBusiness,
 } from 'lucide-react';
 import { useFx } from '../fx/fxContext';
-import { tracks } from '../fx/audio';
 
 const clockFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Kolkata',
@@ -55,6 +49,7 @@ export function Bar({ open }) {
         <Clock />
         <div className="tools glass">
           <button
+            data-mute
             onClick={toggleSound}
             aria-label={prefs.sfx ? 'Mute effects' : 'Enable effects'}
             title="Sound effects"
@@ -68,8 +63,8 @@ export function Bar({ open }) {
           >
             {dark ? <Sun /> : <Moon />}
           </button>
-          <button aria-label="Settings" onClick={() => open('Settings')}>
-            <SlidersHorizontal />
+          <button aria-label="Open steel drum" title="Steel drum" onClick={() => open('Steel drum')}>
+            <Drum />
           </button>
         </div>
       </div>
@@ -112,87 +107,32 @@ export function TimeSlider() {
     </div>
   );
 }
-export function Player({ large = false, open }) {
-  const { playing, prefs, music } = useFx();
-  const track = tracks[prefs.track];
+export function Player({ open }) {
   return (
-    <div className={'player glass ' + (large ? 'large' : '')}>
-      {large && (
-        <button aria-label="Previous track" onClick={() => music(prefs.track - 1)}>
-          <SkipBack />
-        </button>
-      )}
-      <button
-        className={'disc ' + (playing ? 'playing' : '')}
-        onClick={() => music(prefs.track)}
-        aria-label={playing ? 'Pause music' : 'Play music'}
-      >
-        {playing ? <Pause /> : <Play />}
-      </button>
-      <button className="song" onClick={() => (large ? music(prefs.track) : open('Soundtrack'))}>
-        <small>{playing ? 'Now playing' : 'Soundtrack'}</small>
-        <b>{track.name}</b>
-      </button>
-      <button aria-label="Next track" onClick={() => music(prefs.track + 1)}>
-        <SkipForward />
+    <div className="player">
+      <button className="drum-launch" onClick={() => open('Steel drum')} aria-label="Play steel drum">
+        <Drum />
+        <span>Steel drum</span>
+        <i aria-hidden="true">
+          {[9, 18, 13, 21, 12, 7].map((h) => (
+            <i key={h} style={{ height: h }} />
+          ))}
+        </i>
       </button>
     </div>
   );
 }
-export function Soundtrack() {
-  const { prefs, playing, music, update } = useFx();
+export function DrumPanel() {
+  const { prefs, update } = useFx();
   return (
     <>
-      <Player large />
-      <p>Three original loops, synthesized live in your browser.</p>
-      {tracks.map((track, i) => (
-        <button key={track.name} className="option" onClick={() => music(i)}>
-          {playing && prefs.track === i ? <Pause /> : <Radio />}
-          {track.name}
-          <small>{track.bpm} BPM</small>
-        </button>
-      ))}
+      <Instrument />
       <label>
-        Music volume
+        Drum volume
         <input type="range" value={prefs.music} onChange={(e) => update({ music: +e.target.value })} />
       </label>
-      <Instrument />
+      <p>Turn on sound effects to hear a different drum tongue as you explore each project.</p>
     </>
-  );
-}
-export function Settings() {
-  const { prefs, update, theme, toggleSound } = useFx();
-  return (
-    <div className="preferences">
-      <label>
-        Interface
-        <select value={prefs.theme} onChange={(e) => theme(e.target.value)}>
-          <option value="dark">Dark</option>
-          <option value="light">Light</option>
-          <option value="auto">Follow scene</option>
-          <option value="system">Follow device</option>
-        </select>
-      </label>
-      <label>
-        Graphics
-        <select value={prefs.graphics} onChange={(e) => update({ graphics: e.target.value })}>
-          {['Auto', 'Low', 'Medium', 'High'].map((v) => (
-            <option key={v}>{v}</option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Sound effects
-        <input type="checkbox" checked={prefs.sfx} onChange={toggleSound} />
-      </label>
-      {['effects', 'music'].map((key) => (
-        <label key={key}>
-          {key === 'effects' ? 'Effects' : 'Music'} volume
-          <input type="range" value={prefs[key]} onChange={(e) => update({ [key]: +e.target.value })} />
-        </label>
-      ))}
-      <TimeSlider />
-    </div>
   );
 }
 
@@ -206,7 +146,6 @@ const links = [
   ['contact', 'Contact', Mail],
 ];
 export function Dock({ open }) {
-  const { playing } = useFx();
   const [active, set] = useState('top');
   useEffect(() => {
     const sections = links.map(([id]) => document.getElementById(id));
@@ -240,19 +179,6 @@ export function Dock({ open }) {
           <SquareTerminal />
           <span>Terminal /</span>
         </button>
-        {playing && active !== 'top' && (
-          <button
-            className="playing-mini"
-            aria-label="Open music player"
-            onClick={() => open('Soundtrack')}
-          >
-            <i />
-            <i />
-            <i />
-            <i />
-            <span>Playing</span>
-          </button>
-        )}
       </nav>
     </>
   );

@@ -4,7 +4,7 @@ import EasterEggs from './components/EasterEggs';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X, ArrowUp } from 'lucide-react';
 import Hero from './components/Hero';
-import { Dock, Settings, Soundtrack } from './components/Controls';
+import { Dock, DrumPanel } from './components/Controls';
 import About from './sections/About';
 import Contact from './sections/Contact';
 import Experience from './sections/Experience';
@@ -37,13 +37,7 @@ function Overlay({ name, close, open }) {
           <X />
         </button>
         <h3>{name}</h3>
-        {name === 'Settings' ? (
-          <Settings />
-        ) : name === 'Soundtrack' ? (
-          <Soundtrack />
-        ) : (
-          <Console open={open} close={close} />
-        )}
+        {name === 'Steel drum' ? <DrumPanel /> : <Console open={open} close={close} />}
       </div>
     </dialog>
   );
@@ -80,7 +74,7 @@ export default function App() {
 
       <EasterEggs />
       <main>
-        <Projects openMusic={() => open('Soundtrack')} />
+        <Projects openMusic={() => open('Steel drum')} />
         <About />
         <Experience />
         <Skills />

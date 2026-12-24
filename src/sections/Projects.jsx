@@ -22,8 +22,14 @@ export default function Projects({ openMusic }) {
         </div>
       </div>
       <div className={'comic-grid ' + (list ? 'list' : '')}>
-        {projects.map((p) => (
-          <button key={p.slug} className="project" onClick={() => setOpen(p)} aria-haspopup="dialog">
+        {projects.map((p, i) => (
+          <button
+            key={p.slug}
+            className="project"
+            data-pad={i}
+            onClick={() => setOpen(p)}
+            aria-haspopup="dialog"
+          >
             <span className="project-art">
               <ProjectArt slug={p.slug} />
             </span>

@@ -103,7 +103,7 @@
 .tools button,
 .dock a,
 .dock button,
-.player button:not(.song),
+.player button:not(.song, .drum-launch),
 .time-panel button,
 .social a,
 .freeze {
@@ -837,7 +837,7 @@
     font-size: 13px;
     min-width: 80px;
   }
-  .player:not(.large) button:last-child {
+  .player:not(.large) button:last-child:not(.drum-launch) {
     width: 26px;
   }
   .social {
@@ -900,7 +900,7 @@
   .social a {
     width: 28px;
   }
-  .player:not(.large) button:last-child {
+  .player:not(.large) button:last-child:not(.drum-launch) {
     display: none;
   }
   .nudge {
@@ -970,5 +970,49 @@
   .thread {
     height: 72vh;
     top: 14vh;
+  }
+}
+.horizon .drum-launch {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--text);
+  font-weight: 600;
+  width: auto;
+  font-size: 14px;
+  padding-right: 8px;
+}
+.drum-launch > svg {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  background: var(--text);
+  border-radius: 50%;
+  color: var(--bg);
+  box-shadow: 2px 2px var(--red);
+}
+.drum-launch > i {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+.drum-launch i i {
+  width: 2px;
+  background: var(--pop);
+  border-radius: 2px;
+}
+.drum-launch:hover i i {
+  animation: pulse 0.4s infinite alternate;
+}
+.drum-launch:hover i i:nth-child(odd) {
+  animation-delay: -0.35s;
+}
+@media (max-width: 600px) {
+  .horizon .drum-launch {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .drum-launch > i {
+    display: none;
   }
 }
