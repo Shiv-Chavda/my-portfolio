@@ -37,7 +37,7 @@ test('scene time, live clock, manual override and saved preferences', async ({ p
   await button(page, 'Sync with India time').first().click();
   await expect(button(page, 'Sync with India time').first()).toHaveAttribute('aria-pressed', 'true');
 });
-test('keyboard terminal, challenge and opt-in soundtrack', async ({ page }) => {
+test('keyboard terminal and opt-in soundtrack', async ({ page }) => {
   await button(page, 'Enable effects').click();
   await button(page, 'Play music').click();
   await button(page, 'Next track').click();
@@ -45,49 +45,23 @@ test('keyboard terminal, challenge and opt-in soundtrack', async ({ page }) => {
   await button(page, 'Pause music').click();
   await page.keyboard.press('Control+k');
   const input = page.getByLabel('Command');
-  await input.fill('pla');
+  await input.fill('sou');
   await input.press('Tab');
-  await expect(input).toHaveValue('play');
+  await expect(input).toHaveValue('soundtrack');
   await input.press('Enter');
-  for (const word of ['east', '4', 'rooftop fm']) await button(page, word).click();
-  await expect(page.getByText(/Rooftop unlocked/)).toBeVisible();
+  await expect(page.locator('.modal')).toContainText('Soundtrack');
   await page.keyboard.press('Escape');
-  await expect(button(page, 'Pause music')).toBeVisible();
   await page.keyboard.type('santoryu');
   await expect(page.locator('.secret')).toBeVisible();
 });
-test('project details, keyboard dismissal and graph traversal', async ({ page }) => {
+test('project details, keyboard dismissal and project links', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await button(page, 'List view').click();
   await page.locator('.project').nth(1).click();
   await expect(page.getByRole('dialog')).toContainText('YtMate');
   await page.keyboard.press('Escape');
   await page.locator('.project').first().click();
-  await button(page, 'Try demo').click();
-  await expect(page).toHaveURL(/#lab$/);
-  await button(page, 'Close road 1').click();
-  await expect(page.locator('.readout')).toContainText('East hospital · road 8 · 4 hops');
-  await button(page, 'Skyline').click();
-  await expect(page.locator('.skyline')).toBeVisible();
-  await expect(page.locator('.city-canvas')).toHaveCount(0);
-});
-test('sketch survives switching demos and clears', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await button(page, 'DoodleIt').click();
-  const canvas = page.locator('.board canvas');
-  await canvas.scrollIntoViewIfNeeded();
-  const rect = await canvas.boundingBox();
-  await page.mouse.move(rect.x + 20, rect.y + 20);
-  await page.mouse.down();
-  await page.mouse.move(rect.x + 120, rect.y + 70, { steps: 8 });
-  await page.mouse.up();
-  const ink = () =>
-    canvas.evaluate((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(Boolean));
-  await button(page, 'CityBrain').click();
-  await button(page, 'DoodleIt').click();
-  expect(await ink()).toBe(true);
-  await button(page, 'Clear').click();
-  expect(await ink()).toBe(false);
+  await expect(page.getByRole('link',{name:'View code'})).toHaveAttribute('href','https://github.com/Shiv-Chavda/citybrain');
 });
 test('contact form and repository preview use mocked services', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -176,17 +150,4 @@ test('offline services keep a GitHub link and preserve the unsent message', asyn
   await button(page, 'Send message').click();
   await expect(page.getByRole('status')).toContainText('did not send');
   await expect(page.getByLabel('Your message')).toHaveValue('Please keep this message');
-});
-test('low graphics uses the illustrated city without downloading Three.js', async ({ page }) => {
-  const loaded = [];
-  page.on('request', (req) => {
-    if (/\/assets\/city-.*\.js/.test(req.url())) loaded.push(req.url());
-  });
-  await button(page, 'Settings').click();
-  await page.getByLabel('Graphics').selectOption('Low');
-  await page.keyboard.press('Escape');
-  await page.getByRole('link', { name: 'Playground' }).click();
-  await expect(page.locator('.skyline')).toBeInViewport();
-  await expect(page.locator('.city-canvas')).toHaveCount(0);
-  expect(loaded).toEqual([]);
 });

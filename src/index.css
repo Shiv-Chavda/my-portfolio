@@ -1927,3 +1927,4 @@ footer.wrap {
     min-height: 48px;
   }
 }
+.snapshot{display:grid;place-content:center;aspect-ratio:4/5}

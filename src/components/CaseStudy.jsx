@@ -3,7 +3,7 @@ import { ExternalLink, X } from 'lucide-react';
 import ProjectArt from './ProjectArt';
 
 // A native <dialog> handles focus trapping, Escape and returning focus for us.
-export default function CaseStudy({ project, onClose, play, openMusic }) {
+export default function CaseStudy({ project, onClose, openMusic }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -55,17 +55,6 @@ export default function CaseStudy({ project, onClose, play, openMusic }) {
               ))}
             </ul>
             <div className="actions">
-              {['citybrain', 'doodleit'].includes(project.slug) && (
-                <button
-                  className="btn btn-hot"
-                  onClick={() => {
-                    ref.current.close();
-                    play(project.slug);
-                  }}
-                >
-                  Try demo
-                </button>
-              )}
               {project.slug === 'groove' && (
                 <button
                   className="btn btn-hot"

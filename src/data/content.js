@@ -17,42 +17,35 @@ export const about = [
 ];
 
 export const highlights = [
-  { value: '02', label: 'Flutter internships' },
-  { value: '50+', label: 'APIs integrated' },
-  { value: '100+', label: 'Chat users' },
+ {value:'Flutter', label:'Mobile'},
+ {value:'Node.js', label:'Backend'},
+ {value:'Python', label:'Data'}
 ];
 
 export const experience = [
   {
-    title: 'B.Tech in Computer Science and Engineering',
-    org: 'Indian Institute of Information Technology, Vadodara (Gandhinagar, Gujarat)',
-    period: 'Dec 2022 – May 2026',
-    color: 'yellow',
-    points: ['CGPA 7.13 out of 10'],
-  },
-  {
-    title: 'Flutter developer intern',
-    org: 'Debound, remote',
+    title: 'Flutter Developer Intern',
+    org: 'Debound',
     period: 'Dec 2025 – Apr 2026',
-    color: 'cyan',
     points: [
-      'Developed multiple admin and management modules for the Rodic Infra Management platform, a large-scale construction management system used by government infrastructure agencies across India.',
-      'Implemented core modules including finance management, bill verification workflows, project creation, and closure systems.',
-      'Designed multi-level approval workflows for contractor bill verification, enabling structured review cycles.',
-      'Collaborated with the engineering team to extend the Flutter-based web platform with reusable UI components.',
+      'Built finance, bill verification and project closure screens for Rodic Infra Management, a platform for infrastructure teams.',
+      'Mapped contractor bills through multiple approval stages so reviewers could follow each decision. I also brought web workflows to mobile and added offline caching.',
     ],
   },
   {
-    title: 'Flutter developer intern',
-    org: 'Etycia Global Private Limited, remote',
-    period: 'May 2025 – Jul 2025',
-    color: 'magenta',
+    title: 'Flutter Developer Intern',
+    org: 'Etycia Global',
+    period: 'May – Jul 2025',
     points: [
-      'Developed two cross-platform mobile apps using Flutter and Dart with a Node.js and PostgreSQL backend, optimizing state management.',
-      'Engineered Urban Streets, a community-driven platform supporting real-time chat for 100+ users via WebSockets.',
-      'Designed and maintained backend services using Node.js, PostgreSQL, and Redis caching. Improved data consistency and resolved 100+ production issues.',
-      'Collaborated within a 4-member team to design APIs and integrate 50+ REST APIs, significantly reducing application crash rates.',
+      'Worked in a team of four on Urban Streets, a community app, and Singles Unplugged, a dating app.',
+      'Built real-time chat with WebSockets and connected the Flutter clients to more than 50 REST endpoints backed by Node.js and PostgreSQL.',
     ],
+  },
+  {
+    title: 'B.Tech, Computer Science and Engineering',
+    org: 'IIIT Vadodara',
+    period: 'Dec 2022 – May 2026',
+    points: ['Studied algorithms, operating systems, networking and databases at the Indian Institute of Information Technology Vadodara.'],
   },
 ];
 
@@ -61,14 +54,14 @@ export const projects = [
     slug: 'citybrain',
     flow: ['Flutter map', 'Node.js', 'FastAPI', 'Neo4j + PostGIS'],
     title: 'CityBrain',
-    tagline: 'Smart city decision support that simulates road failures',
+    tagline: 'Map how a road closure affects access to hospitals in Ahmedabad.',
     tech: ['Flutter', 'Node.js', 'FastAPI', 'Neo4j', 'PostGIS', 'Qdrant', 'RAG'],
     summary:
       'Pick a road in Ahmedabad and simulate a closure. CityBrain traces the impact across nearby roads and flags hospitals connected to affected streets.',
     points: [
       'I modeled roads as graph nodes. A breadth-first traversal in Neo4j groups connected streets by their distance in hops from the closure.',
       'PostGIS connects map geometry to zones and hospitals. A Node.js gateway sends the results from FastAPI to a Flutter map.',
-      'Integrated AI-powered RAG with Qdrant to semantically query urban planning regulations from PDFs.',
+      'A second pipeline searches planning documents with Qdrant so users can look up the rules behind a decision.',
     ],
     github: 'https://github.com/Shiv-Chavda/citybrain',
     live: 'https://citybrain-frontend.vercel.app',
@@ -77,14 +70,12 @@ export const projects = [
     slug: 'ytmate',
     flow: ['Transcript', 'ChromaDB', 'Gemini', 'Answer'],
     title: 'YtMate',
-    tagline: 'Chat with any YouTube video in plain language',
+    tagline: 'Ask a video a question and get an answer grounded in its transcript.',
     tech: ['React', 'FastAPI', 'LangChain', 'ChromaDB', 'RAG'],
-    summary:
-      'A full-stack, AI-powered chat application for asking questions about YouTube video content, using a retrieval-augmented generation (RAG) pipeline to give context-aware answers.',
+    summary: 'Paste a YouTube video ID, then ask about a topic without scrubbing through the recording.',
     points: [
-      'Engineered a FastAPI backend that handles transcript processing, semantic text chunking and vector embedding storage in ChromaDB for efficient similarity search.',
-      'Integrated Google’s Gemini LLM with a LangChain-orchestrated pipeline to answer questions using the retrieved transcript passages.',
-      'Improved information retrieval speed by over 90% compared to manual viewing.',
+      'FastAPI breaks the transcript into passages and stores their embeddings in ChromaDB.',
+      'For each question the retriever finds the closest passages and sends them to Gemini with the question.',
     ],
     github: 'https://github.com/Shiv-Chavda/YtMate',
     live: 'https://ytmate-ai.vercel.app',
@@ -93,13 +84,12 @@ export const projects = [
     slug: 'doodleit',
     flow: ['Touch', 'Socket.IO', 'Room', 'Shared canvas'],
     title: 'DoodleIt',
-    tagline: 'Real-time multiplayer drawing game',
+    tagline: 'Draw on one phone and watch the sketch appear on the others.',
     tech: ['Flutter', 'Node.js', 'Socket.IO', 'MongoDB'],
-    summary:
-      'A real-time distributed multiplayer system in Flutter and Node.js using WebSockets for 8+ concurrent players.',
+    summary: 'A private room, a blank canvas and a group of friends trying to guess the drawing.',
     points: [
-      'Configured custom rooms, dynamic leaderboards and JWT-based authentication.',
-      'Optimized data flows, reducing server response latency by 40%.',
+      'Socket.IO carries brush strokes and guesses between players in the same room.',
+      'The Node.js server tracks the score as players guess, and MongoDB stores game data.',
     ],
     github: 'https://github.com/Shiv-Chavda/DoodleIt',
   },
@@ -107,13 +97,12 @@ export const projects = [
     slug: 'groove',
     flow: ['Search', 'Node.js', 'MongoDB', 'Player'],
     title: 'Groove',
-    tagline: 'A mobile music player with instant search',
+    tagline: 'Browse, search and stream music in a Flutter app.',
     tech: ['Flutter', 'Node.js', 'MongoDB'],
-    summary:
-      'A music streaming app with a catalog of over 500 songs. The key interaction is the one before playback, finding a track as you type.',
+    summary: 'A cross-platform player with search by artist, track or genre and a personal collection of liked songs.',
     points: [
-      'Debounced searches group rapid keystrokes into a single request so the server only sees the query once typing pauses.',
-      'The Flutter client requests matching tracks from a Node.js service backed by MongoDB.',
+      'Search waits 300 milliseconds after the last keystroke to avoid a request for every letter.',
+      'The Express API serves the catalog from MongoDB. Flutter handles playback and saves preferences locally.',
     ],
     github: 'https://github.com/Shiv-Chavda/Groove',
   },
@@ -121,13 +110,12 @@ export const projects = [
     slug: 'jarvis',
     flow: ['Speech', 'Text', 'LLM', 'Voice'],
     title: 'Jarvis',
-    tagline: 'Voice, text and image AI assistant',
+    tagline: 'Ask a question by voice and hear the answer read back.',
     tech: ['Flutter', 'DeepSeek', 'Gemini', 'TTS/STT', 'Firebase'],
-    summary:
-      'A modular AI-driven virtual assistant integrating speech recognition, text processing and LLM APIs for sub-second responses.',
+    summary: 'A Flutter assistant that accepts speech or text and can read a reply aloud.',
     points: [
-      'Enabled multimodal inputs (voice, text and image generation) with 90% speech recognition accuracy.',
-      'Optimized the UI, reducing interaction latency by 25%.',
+      'Speech recognition turns a spoken question into editable text.',
+      'The app sends the request to Gemini or DeepSeek, then passes the response to text-to-speech.',
     ],
     github: 'https://github.com/Shiv-Chavda/Jarvis',
   },
@@ -135,12 +123,12 @@ export const projects = [
     slug: 'movies',
     flow: ['Ratings', 'Pandas', 'Model', 'Suggestions'],
     title: 'Movie recommender',
-    tagline: 'Collaborative filtering recommendation engine',
+    tagline: 'Find films using patterns in movie ratings.',
     tech: ['Python', 'Scikit-learn', 'Pandas', 'NumPy', 'Jupyter Notebook'],
     summary: 'A movie recommendation engine using collaborative filtering techniques in Python.',
     points: [
-      'Trained and serialized a machine learning model (model.pkl) on a curated dataset to generate personalized suggestions.',
-      'Used Pandas and NumPy for efficient data preprocessing and feature engineering pipelines.',
+      'I saved the trained model separately so it can suggest titles without retraining.',
+      'I prepared the ratings data with Pandas and NumPy.',
     ],
     github: 'https://github.com/Shiv-Chavda/Movie-Recommendation-System',
   },

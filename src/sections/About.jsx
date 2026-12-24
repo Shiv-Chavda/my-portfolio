@@ -30,7 +30,7 @@ export default function About() {
             aria-label="Swap portrait"
           >
             {flip ? (
-              <img alt="Shiv’s rooftop illustration" src="/verse/dusk-small.webp" />
+              <span className="snapshot">Shiv Chavda<br/>Computer Science<br/>IIIT Vadodara<br/>Class of 2026</span>
             ) : (
               <img
                 src="/shiv-900.webp"
@@ -42,7 +42,7 @@ export default function About() {
                 alt="Shiv Chavda laughing, wearing a mustard kurta and holding a decorated red pot"
               />
             )}
-            <span>{flip ? 'Back to reality' : 'Alternate universe'} ↻</span>
+            <span>{flip ? 'Show photo' : 'Flip photo'} ↻</span>
           </button>
         </div>
         <div className="about-text">

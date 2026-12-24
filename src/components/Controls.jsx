@@ -18,7 +18,7 @@ import {
   UserRound,
   Mail,
   SquareTerminal,
-  Gamepad2,
+
   Radio,
   BriefcaseBusiness,
 } from 'lucide-react';
@@ -199,7 +199,7 @@ const links = [
   ['projects', 'Projects', Layers],
   ['about', 'About', UserRound],
   ['experience', 'Experience', BriefcaseBusiness],
-  ['lab', 'Playground', Gamepad2],
+
   ['contact', 'Contact', Mail],
 ];
 export function Dock({ open }) {

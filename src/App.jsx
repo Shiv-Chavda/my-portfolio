@@ -1,4 +1,4 @@
-import Burst from './components/Burst';
+
 import EasterEggs from './components/EasterEggs';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X, ArrowUp } from 'lucide-react';
@@ -10,7 +10,7 @@ import Experience from './sections/Experience';
 import GithubActivity from './sections/GithubActivity';
 import Projects from './sections/Projects';
 import Skills from './sections/Skills';
-import Lab from './sections/Lab';
+
 import Console from './components/Console';
 
 function Overlay({ name, close, open }) {
@@ -48,11 +48,6 @@ function Overlay({ name, close, open }) {
   );
 }
 export default function App() {
-  const [demo, choose] = useState('city');
-  const play = (slug) => {
-    choose(slug);
-    location.hash = 'lab';
-  };
   const [panel, open] = useState('');
   useEffect(() => {
     const hash = location.hash.slice(1);
@@ -80,14 +75,14 @@ export default function App() {
       <div className="rail">
         <Dock open={open} />
       </div>
-      <Burst />
+
       <EasterEggs />
       <main>
-        <Projects play={play} openMusic={() => open('Soundtrack')} />
+        <Projects openMusic={() => open('Soundtrack')} />
         <About />
         <Experience />
         <Skills />
-        <Lab demo={demo} choose={choose} open={open} />
+
         <GithubActivity />
         <Contact />
       </main>

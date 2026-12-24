@@ -5,7 +5,7 @@ import Heading from '../components/Heading';
 import ProjectArt from '../components/ProjectArt';
 import { projects } from '../data/content';
 
-export default function Projects({ play, openMusic }) {
+export default function Projects({ openMusic }) {
   const [open, setOpen] = useState(null);
   const [list, setList] = useState(false);
   return (
@@ -22,10 +22,10 @@ export default function Projects({ play, openMusic }) {
         </div>
       </div>
       <div className={'comic-grid ' + (list ? 'list' : '')}>
-        {projects.map((p, i) => (
+        {projects.map((p) => (
           <button
             key={p.slug}
-            className={'project ' + (i >= 4 ? 'minor' : '')}
+            className="project minor"
             onClick={() => setOpen(p)}
             aria-haspopup="dialog"
           >
@@ -45,7 +45,7 @@ export default function Projects({ play, openMusic }) {
           </button>
         ))}
       </div>
-      <CaseStudy project={open} onClose={() => setOpen(null)} play={play} openMusic={openMusic} />
+      <CaseStudy project={open} onClose={() => setOpen(null)} openMusic={openMusic} />
     </section>
   );
 }

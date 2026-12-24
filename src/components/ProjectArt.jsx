@@ -1,8 +1,6 @@
-import { Mic, Clapperboard } from 'lucide-react';
-const covers = ['citybrain', 'ytmate', 'doodleit', 'groove'];
-export default function ProjectArt({ slug }) {
-  const index = covers.indexOf(slug);
-  if (index === -1)
-    return <span className={'print ' + slug}>{slug === 'jarvis' ? <Mic /> : <Clapperboard />}</span>;
-  return <img alt="" loading="lazy" src={'/verse/work' + index + '.webp'} />;
+import {Network, Captions, PenLine, Disc3, Mic, Clapperboard} from 'lucide-react';
+const symbols={citybrain:Network,ytmate:Captions,doodleit:PenLine,groove:Disc3,jarvis:Mic,movies:Clapperboard};
+export default function ProjectArt({slug}){
+  const Icon=symbols[slug];
+  return <span className={'print '+slug} aria-hidden="true"><Icon/></span>
 }
