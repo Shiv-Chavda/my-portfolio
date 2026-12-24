@@ -306,7 +306,7 @@
   transform: translateY(-2px);
 }
 /* Pip's suspension point is anchored to the header rule. */
-.swing {
+.perch {
   position: absolute;
   top: 0;
   right: 1%;
@@ -327,8 +327,8 @@
 }
 .swing button {
   position: absolute;
-  left: 50%;
-  top: 100%;
+  left: 0;
+  top: 0;
   width: 108px;
   cursor: grab;
   touch-action: none;
@@ -494,86 +494,8 @@
 .dock button.playing-mini {
   color: #fff;
 }
-.thread {
-  position: fixed;
-  top: 25vh;
-  height: 50vh;
-  width: 28px;
-  left: max(17px, calc(50% - 560px));
-  z-index: 4;
-  --progress: 0%;
-}
-.thread:before {
-  content: '';
-  position: absolute;
-  left: calc(50% - 1px);
-  width: 2px;
-  height: 100%;
-  background: linear-gradient(var(--red) var(--progress), var(--edge) var(--progress));
-}
-.thread a {
-  position: absolute;
-  left: 0;
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform: translateY(-50%);
-}
-.thread a:before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--muted);
-  box-shadow: 0 0 0 3px var(--bg);
-}
-.thread a:hover:before {
-  background: var(--red);
-}
-.thread b {
-  display: none;
-  position: absolute;
-  left: 104%;
-  color: var(--bg);
-  background: var(--text);
-  padding: 4px 9px;
-  border-radius: 6px;
-  font-size: 12px;
-}
-.thread a:hover b,
-.thread a:focus-visible b {
-  display: block;
-}
-.tracker {
-  position: absolute;
-  top: var(--progress);
-  width: 28px;
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-.tracker span {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 50%;
-  transform: translateX(-50%);
-  font: 600 11px var(--mono);
-  color: var(--muted);
-  background: var(--bg);
-  padding: 2px 4px;
-  border-radius: 4px;
-}
-.thread[data-started='false'] .tracker svg {
-  visibility: hidden;
-}
-.thread[data-started='false'] a:first-child:before {
-  background: var(--red);
-  width: 9px;
-  height: 9px;
-}
 @media (max-width: 980px) {
-  .swing {
+  .perch {
     height: 181px;
     right: -1%;
   }
@@ -585,31 +507,7 @@
   }
 }
 @media (max-width: 800px) {
-  .thread {
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 3px;
-    background: var(--bg);
-    z-index: 10;
-  }
-  .thread:before {
-    left: 0;
-    width: 100%;
-    height: 3px;
-    background: linear-gradient(90deg, var(--red) var(--progress), var(--edge) var(--progress));
-  }
-  .thread a,
-  .tracker span {
-    display: none;
-  }
-  .tracker {
-    width: 19px;
-    top: 0;
-    left: clamp(12px, var(--progress), calc(100% - 12px));
-    transform: translate(-50%, 0);
-  }
-  .swing {
+  .perch {
     height: 142px;
   }
   .swing button {
@@ -674,7 +572,7 @@
     margin: 19px 0 21px;
     line-height: 1.55;
   }
-  .swing {
+  .perch {
     height: 54px;
     right: 0;
   }
@@ -790,7 +688,7 @@
   .horizon {
     margin-top: 17px;
   }
-  .swing {
+  .perch {
     height: 42px;
   }
 }
@@ -798,12 +696,6 @@
 /* A cool wash at midnight, even when the visitor has pinned a palette. */
 .atmosphere canvas {
   background: radial-gradient(ellipse at 80% 22%, rgb(102 105 252 / var(--night)), transparent 78%);
-}
-@media (max-height: 460px) and (min-width: 801px) {
-  .thread {
-    height: 72vh;
-    top: 14vh;
-  }
 }
 .horizon .drum-launch {
   display: flex;

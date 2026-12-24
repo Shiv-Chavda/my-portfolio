@@ -4,7 +4,7 @@ import { profile } from '../data/content';
 import SkyDial from './SkyDial';
 import { Bar, Player } from './Controls';
 import { Github, Linkedin } from './Marks';
-import Spider from './Spider';
+
 import Particles from './Particles';
 import { useFx } from '../fx/fxContext';
 const roles = ['Software Developer', 'Full Stack Developer', 'Flutter Developer', 'Backend Developer'];
@@ -63,7 +63,15 @@ export default function Hero({ open }) {
       <div className="wrap">
         <Bar />
         <div className="intro">
-          <Spider />
+          <div className="perch" aria-hidden="true">
+            {' '}
+            <div className="nudge" aria-hidden="true">
+              <svg viewBox="0 0 68 42">
+                <path d="M3 36Q56 38 48 18C43 7 31 26 43 28Q57 30 62 4M52 9L62 3L65 14" />
+              </svg>
+              drag me!
+            </div>
+          </div>
           <div className="hello">
             Hey, I’m
             <svg viewBox="0 0 74 36" aria-hidden="true">
