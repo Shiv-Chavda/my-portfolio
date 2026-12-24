@@ -1,0 +1,326 @@
+/* Specular rim, depth and a moving lens that follows the pointer. */
+.liquid {
+  isolation: isolate;
+  position: relative;
+  background: linear-gradient(130deg, #ffffff25, transparent 70%), var(--glass);
+  box-shadow:
+    inset 0 1px 1px #fffa,
+    inset 0 -2px 5px #4b4c7d13,
+    0 8px 26px var(--shadow),
+    0 1px 3px var(--shadow);
+  backdrop-filter: blur(17px) saturate(175%);
+}
+.liquid.dock {
+  position: fixed;
+}
+.liquid > .lens {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  left: 0;
+  top: 50%;
+  height: calc(100% - 4px);
+  border-radius: 100px;
+  opacity: 0;
+  transition: opacity 0.19s;
+  backdrop-filter: blur(3px) saturate(185%);
+  background:
+    radial-gradient(ellipse 56% 26% at var(--shine) 4%, #fff 2%, #fff6 35%, transparent 100%),
+    linear-gradient(155deg, #bfe7ff52, #ffffff24 48%, #d9bffe3b 75%, #7ef9ff48);
+  border: 1px solid #ffffffae;
+  box-shadow:
+    inset 2px 1px 3px #fff8,
+    inset -2px -3px 4px #6770a64d,
+    0 3px 8px var(--shadow),
+    0 0 0 0.8px var(--edge);
+}
+.liquid > .lens:after {
+  content: '';
+  position: absolute;
+  inset: 3px 4px;
+  border-radius: inherit;
+  border-right: 1px solid #fffa;
+  border-bottom: 1px solid #fff4;
+}
+.liquid[data-lens] .lens {
+  opacity: 1;
+}
+.liquid button,
+.liquid a {
+  z-index: 1;
+}
+.liquid svg {
+  transform: translateX(var(--shift, 0)) scale(var(--zoom, 1));
+  transition: transform 0.23s;
+}
+.liquid[data-lens] svg {
+  transition: transform 65ms linear;
+}
+.liquid.dock :is(button, a):hover,
+.liquid.tools button:hover,
+.liquid.dock[data-lens] [aria-current] {
+  background: transparent;
+  color: var(--text);
+  transform: none;
+}
+.liquid.dock[data-lens] [aria-current]:after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--red);
+  position: absolute;
+  bottom: 1px;
+}
+.liquid.dock span {
+  bottom: 135%;
+}
+.liquid.dock [aria-current] span {
+  color: var(--bg);
+}
+.liquid button:active svg,
+.liquid a:active svg {
+  transform: scale(0.9);
+}
+/* A miniature edition of the skyline, drawn entirely in SVG. */
+.horizon .sky-dial {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.horizon .sky-info {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 6px;
+  font-size: 14px;
+  line-height: 1.32;
+}
+.sky-info button {
+  grid-column: 2;
+  grid-row: 1/3;
+  width: 28px;
+  height: 29px;
+  color: var(--muted);
+  align-self: center;
+}
+.sky-info button:hover,
+.sky-info button[aria-pressed='true'] {
+  color: var(--pop);
+}
+.sky-info time {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.horizon .sky-art {
+  position: relative;
+  display: block;
+  width: 176px;
+  isolation: isolate;
+  border-radius: 29px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1.6px #19192e,
+    1px 3px 0 #19192e;
+}
+.sky-art stop {
+  transition: stop-color 0.3s;
+}
+.horizon .sky-art svg {
+  width: 100%;
+  display: block;
+}
+.sky-art input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.sky-art:has(:focus-visible) {
+  outline: 3px solid var(--pop);
+  outline-offset: 5px;
+}
+.sky-art input:active {
+  cursor: grabbing;
+}
+[data-theme='dark'] .sky-art {
+  outline: 1.5px solid #faf7f4;
+}
+.horizon .sky-dial:hover .sky-art {
+  transform: translateY(-2px);
+}
+.sky-art {
+  transition: transform 0.24s;
+}
+@media (max-width: 600px) {
+  .horizon .sky-dial {
+    flex-direction: column-reverse;
+    gap: 4px;
+    width: min(41vw, 158px);
+    align-items: stretch;
+  }
+  .horizon .sky-art {
+    width: 100%;
+  }
+  .horizon .sky-info {
+    display: flex;
+    gap: 7px;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+  }
+  .sky-info button {
+    height: 23px;
+    width: 25px;
+  }
+  .horizon .sky-info time {
+    font-size: 11px;
+  }
+}
+@media (max-width: 600px) and (max-height: 680px) {
+  .horizon .sky-dial {
+    width: 121px;
+  }
+  .horizon {
+    margin-top: 16px;
+  }
+}
+/* Print registration slips briefly as the new page cuts through the old. */
+::view-transition-group(root) {
+  animation-duration: 0.51s;
+}
+::view-transition-old(root) {
+  animation: slip 0.38s steps(6) both;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: cut-in 0.51s cubic-bezier(0.26, 0.76, 0.23, 1) both;
+  mix-blend-mode: normal;
+}
+[data-rift='light']::view-transition-new(root) {
+  animation-name: cut-back;
+}
+@keyframes slip {
+  0%,
+  100% {
+    transform: none;
+  }
+  22% {
+    transform: translateX(5px) skew(-0.5deg);
+    filter: drop-shadow(-6px 0 #ff2455);
+  }
+  39% {
+    transform: translateX(-4px);
+    filter: drop-shadow(5px 0 cyan);
+  }
+}
+@keyframes cut-in {
+  from {
+    clip-path: polygon(115% 0, 120% 38%, 114% 35%, 110% 68%, 115% 66%, 108% 100%, 130% 100%, 130% 0);
+  }
+  to {
+    clip-path: polygon(-6% 0, -22% 42%, -14% 39%, -34% 76%, -26% 73%, -40% 100%, 130% 100%, 130% 0);
+  }
+}
+@keyframes cut-back {
+  from {
+    clip-path: polygon(-5% 0, -17% 37%, -10% 34%, -20% 76%, -12% 70%, -20% 100%, -40% 100%, -40% 0);
+  }
+  to {
+    clip-path: polygon(146% 0, 119% 41%, 132% 38%, 109% 69%, 121% 66%, 104% 100%, -40% 100%, -40% 0);
+  }
+}
+.brand:hover {
+  animation: register 0.38s steps(5);
+}
+@keyframes register {
+  20%,
+  58% {
+    text-shadow:
+      -4px 1px #00dce2,
+      3px -1px #ff3258;
+  }
+  40% {
+    text-shadow:
+      3px 1px #00dce2,
+      -2px 3px #ff3258;
+  }
+  100% {
+    text-shadow: none;
+  }
+}
+.ink-pop {
+  position: fixed;
+  pointer-events: none;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  width: 114px;
+  height: 82px;
+  font: 34px var(--title);
+  color: #fffef7;
+  -webkit-text-stroke: 3.5px #191926;
+  paint-order: stroke fill;
+  text-shadow: 2px 3px #191926;
+  filter: drop-shadow(1px 2px 0 #191926);
+  animation: pow 0.55s cubic-bezier(0.22, 0.81, 0.29, 1) both;
+}
+.ink-pop:before,
+.ink-pop:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(
+    1% 39%,
+    21% 40%,
+    12% 12%,
+    35% 29%,
+    42% 1%,
+    54% 25%,
+    77% 3%,
+    72% 29%,
+    99% 18%,
+    85% 49%,
+    100% 68%,
+    78% 67%,
+    84% 93%,
+    60% 76%,
+    48% 100%,
+    36% 78%,
+    8% 96%,
+    18% 68%,
+    0% 70%,
+    11% 53%
+  );
+  background: #191926;
+}
+.ink-pop:after {
+  background:
+    radial-gradient(#0003 0.9px, transparent 1px) 0 0/4px 4px,
+    var(--paper);
+  transform: scale(0.89);
+}
+@keyframes pow {
+  from {
+    transform: translate(-50%, -28%) scale(0.1) rotate(0deg);
+  }
+  30% {
+    transform: translate(-50%, -50%) scale(1.05) rotate(var(--twist));
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -60%) scale(0.93) rotate(var(--twist));
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -90%) scale(0.73) rotate(var(--twist));
+  }
+}
+.horizon .sky-art svg {
+  height: auto;
+  stroke-width: 1;
+}

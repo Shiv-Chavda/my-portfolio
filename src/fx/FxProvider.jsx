@@ -129,8 +129,19 @@ export default function FxProvider({ children }) {
     };
   }, [prefs.sfx, prefs.music, prefs.effects]);
   function theme(value) {
-    if (!full || !document.startViewTransition) return update({ theme: value });
-    document.startViewTransition(() => flushSync(() => update({ theme: value })));
+    const root = document.documentElement;
+    const change = () => update({ theme: 'auto', sync: false, time: value === 'dark' ? 1320 : 720 });
+    if (!full) return change();
+    root.dataset.rift = value;
+    if (!document.startViewTransition) {
+      change();
+      root.animate(
+        [{ transform: 'translateX(-3px)' }, { transform: 'translateX(2px)' }, { transform: 'none' }],
+        { duration: 180 },
+      );
+      return;
+    }
+    document.startViewTransition(() => flushSync(change));
   }
   function toggleSound() {
     if (!prefs.sfx && unlock()) {

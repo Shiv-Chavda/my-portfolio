@@ -1,11 +1,9 @@
+import LiquidGlass from './LiquidGlass';
 import Instrument from './Instrument';
 import { useEffect, useState } from 'react';
 import {
   Moon,
   Sun,
-  Sunset,
-  Sunrise,
-  Clock3,
   Volume2,
   VolumeX,
   Drum,
@@ -38,7 +36,7 @@ function Clock() {
     </time>
   );
 }
-export function Bar({ open }) {
+export function Bar() {
   const { dark, prefs, toggleSound, theme } = useFx();
   return (
     <div className="bar">
@@ -47,7 +45,7 @@ export function Bar({ open }) {
       </a>
       <div className="utilities">
         <Clock />
-        <div className="tools glass">
+        <LiquidGlass className="tools">
           <button
             data-mute
             onClick={toggleSound}
@@ -63,50 +61,12 @@ export function Bar({ open }) {
           >
             {dark ? <Sun /> : <Moon />}
           </button>
-          <button aria-label="Open steel drum" title="Steel drum" onClick={() => open('Steel drum')}>
-            <Drum />
-          </button>
-        </div>
+        </LiquidGlass>
       </div>
     </div>
   );
 }
 
-export function TimeSlider() {
-  const { time, prefs, update } = useFx();
-  const period =
-    time < 300 || time >= 1200 ? 'Night' : time < 480 ? 'Dawn' : time < 990 ? 'Daylight' : 'Sunset';
-  const Icon =
-    period === 'Night' ? Moon : period === 'Dawn' ? Sunrise : period === 'Sunset' ? Sunset : Sun;
-  const value = [Math.floor(time / 60), time % 60].map((n) => String(n).padStart(2, '0')).join(':');
-  return (
-    <div className="time-panel glass">
-      <div>
-        <Icon />
-        <b>{period}</b>
-        <time>{value}</time>
-        <button
-          className={prefs.sync ? 'synced' : ''}
-          aria-label="Sync with India time"
-          title="Sync with India time"
-          aria-pressed={prefs.sync}
-          onClick={() => update({ sync: !prefs.sync, time })}
-        >
-          <Clock3 />
-        </button>
-      </div>
-      <input
-        aria-label="Time of day"
-        type="range"
-        min="0"
-        max="1440"
-        value={time}
-        aria-valuetext={value}
-        onChange={(e) => update({ sync: false, time: +e.target.value })}
-      />
-    </div>
-  );
-}
 export function Player({ open }) {
   return (
     <div className="player">
@@ -162,7 +122,7 @@ export function Dock({ open }) {
   }, []);
   return (
     <>
-      <nav className="dock glass" aria-label="Portfolio">
+      <LiquidGlass as="nav" className="dock" aria-label="Portfolio">
         {links.map(([id, label, Icon]) => (
           <a
             key={id}
@@ -179,7 +139,7 @@ export function Dock({ open }) {
           <SquareTerminal />
           <span>Terminal /</span>
         </button>
-      </nav>
+      </LiquidGlass>
     </>
   );
 }

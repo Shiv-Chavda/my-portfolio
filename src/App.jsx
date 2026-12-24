@@ -1,3 +1,4 @@
+import Burst from './components/Burst';
 import Thread from './components/Thread';
 
 import EasterEggs from './components/EasterEggs';
@@ -73,6 +74,7 @@ export default function App() {
       </div>
 
       <EasterEggs />
+      <Burst />
       <main>
         <Projects openMusic={() => open('Steel drum')} />
         <About />

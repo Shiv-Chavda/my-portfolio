@@ -32,7 +32,7 @@ test('scene time, live clock, manual override and saved preferences', async ({ p
   await button(page, 'Dark mode').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();
-  await expect(slider).toHaveValue('720');
+  await expect(slider).toHaveValue('1320');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await button(page, 'Sync with India time').first().click();
   await expect(button(page, 'Sync with India time').first()).toHaveAttribute('aria-pressed', 'true');
@@ -269,4 +269,25 @@ test('profile flip, timeline, tool groups and language filters are operable', as
   await expect(button(page, 'Dart 100%')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.clear-filter').click();
   await expect(button(page, 'Dart 100%')).toHaveAttribute('aria-pressed', 'false');
+});
+test('the glass lens follows hover and a sky drag restores the scene after a palette jump',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ const dock=page.getByRole('navigation',{name:'Portfolio'});
+ const work=dock.getByRole('link',{name:'Projects'});
+ await work.hover();
+ await expect(dock).toHaveAttribute('data-lens','');
+ await expect.poll(()=>work.evaluate(el=>parseFloat(el.style.getPropertyValue('--zoom')))).toBeGreaterThan(1.23);
+ const lens=dock.locator('.lens');
+ const start=await lens.boundingBox();
+ await dock.getByRole('link',{name:'Experience'}).hover();
+ await expect.poll(async()=>(await lens.boundingBox()).x).toBeGreaterThan(start.x+65);
+ await page.mouse.move(30,40);
+ await expect(dock).not.toHaveAttribute('data-lens','');
+ await button(page,'Dark mode').click();
+ await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await page.setViewportSize({width:375,height:667});
+ const dial=page.locator('.sky-art');
+ expect((await dial.boundingBox()).height).toBeGreaterThan(32);
+ await dial.click();
+ await expect(page.locator('html')).toHaveAttribute('data-theme','light');
 });

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Mail, Pause, Play } from 'lucide-react';
 import { profile } from '../data/content';
-import { Bar, Player, TimeSlider } from './Controls';
+import SkyDial from './SkyDial';
+import { Bar, Player } from './Controls';
 import { Github, Linkedin } from './Marks';
 import Spider from './Spider';
 import Particles from './Particles';
@@ -60,7 +61,7 @@ export default function Hero({ open }) {
     <header id="top" className="hero">
       <Particles />
       <div className="wrap">
-        <Bar open={open} />
+        <Bar />
         <div className="intro">
           <Spider />
           <div className="hello">
@@ -111,7 +112,7 @@ export default function Hero({ open }) {
           </div>
           <div className="horizon">
             <Player open={open} />
-            <TimeSlider />
+            <SkyDial />
           </div>
         </div>
       </div>

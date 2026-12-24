@@ -41,7 +41,7 @@ export default function Console({ open, close }) {
     }
     const times = { midnight: 0, sunrise: 390, sunset: 1080 };
     if (Object.hasOwn(times, name)) {
-      update({ time: times[name], sync: false });
+      update({ time: times[name], sync: false, theme: 'auto' });
       close();
       location.hash = 'top';
       return;

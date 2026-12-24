@@ -103,7 +103,6 @@
 .tools button,
 .dock a,
 .dock button,
-.player button:not(.song, .drum-launch),
 .time-panel button,
 .social a,
 .freeze {
@@ -429,112 +428,6 @@
   box-shadow: none;
   border: 0;
 }
-.player {
-  gap: 12px;
-}
-.player .song {
-  text-align: left;
-  font-weight: 650;
-  display: grid;
-  gap: 3px;
-  min-width: 95px;
-  font-size: 14px;
-}
-.song small {
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font: 10px var(--mono);
-}
-.player .disc {
-  background: repeating-radial-gradient(#111 0 1px, #30313e 2px 3px);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 1px #0002,
-    1px 1px 3px #0003;
-  position: relative;
-}
-.player .disc svg {
-  background: var(--red);
-  fill: white;
-  stroke: white;
-  border: 4px solid var(--red);
-  border-radius: 50%;
-  width: 21px;
-  height: 21px;
-}
-.player .playing:after {
-  content: '';
-  position: absolute;
-  inset: -3px;
-  border: 2px solid transparent;
-  border-top-color: var(--red);
-  border-radius: 50%;
-  animation: spin 1.5s linear infinite;
-}
-@keyframes spin {
-  to {
-    rotate: 1turn;
-  }
-}
-.player.large {
-  padding: 10px;
-}
-.player button:not(.song, .disc) svg {
-  width: 16px;
-}
-.player .song:hover {
-  color: var(--pop);
-}
-.time-panel {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  font-size: 13px;
-}
-.time-panel > div {
-  gap: 8px;
-}
-.time-panel time {
-  font: 12px var(--mono);
-  color: var(--muted);
-}
-.time-panel input {
-  margin: 0;
-  appearance: none;
-  height: 28px;
-  width: 133px;
-  background: linear-gradient(90deg, #7163c9, #f59264, #ffc640, #ff6460, #7163c9) center/100% 4px
-    no-repeat;
-  cursor: ew-resize;
-}
-.time-panel input::-webkit-slider-thumb {
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--text);
-  border: 2px solid var(--card);
-  box-shadow: 0 0 0 1px var(--edge);
-}
-.time-panel .synced {
-  color: var(--pop);
-}
-.time-panel > div > svg {
-  color: var(--pop);
-}
-.preferences .time-panel {
-  justify-content: space-between;
-  border: 0;
-  box-shadow: none;
-}
-.time-panel button {
-  width: 28px;
-  height: 28px;
-}
-.time-panel button svg {
-  width: 16px;
-}
 .dock {
   display: flex;
   gap: 4px;
@@ -736,9 +629,7 @@
   .time-panel {
     gap: 6px;
   }
-  .time-panel input {
-    width: 106px;
-  }
+
 }
 @media (max-width: 600px) {
   .bar {
@@ -810,36 +701,6 @@
     margin-top: 32px;
     gap: 4px;
   }
-  .time-panel {
-    flex-direction: column;
-    align-items: start;
-    gap: 0;
-  }
-  .time-panel > div {
-    gap: 4px;
-    font-size: 11px;
-  }
-  .time-panel time {
-    font-size: 11px;
-  }
-  .time-panel input {
-    margin-top: -6px;
-    width: 100%;
-    height: 24px;
-  }
-  .time-panel > div > svg {
-    width: 15px;
-  }
-  .player {
-    gap: 8px;
-  }
-  .player .song {
-    font-size: 13px;
-    min-width: 80px;
-  }
-  .player:not(.large) button:last-child:not(.drum-launch) {
-    width: 26px;
-  }
   .social {
     gap: 0;
     margin: 0;
@@ -864,16 +725,7 @@
   .dock button span {
     right: 0;
   }
-  .preferences .time-panel {
-    align-items: stretch;
-  }
-  .preferences .time-panel > div {
-    gap: 10px;
-    font-size: 14px;
-  }
-  .preferences .time-panel input {
-    margin-top: 4px;
-  }
+
 }
 @media (max-width: 374px) {
   .bar .clock i {
@@ -900,9 +752,7 @@
   .social a {
     width: 28px;
   }
-  .player:not(.large) button:last-child:not(.drum-launch) {
-    display: none;
-  }
+
   .nudge {
     font-size: 11px;
   }
@@ -948,23 +798,6 @@
 /* A cool wash at midnight, even when the visitor has pinned a palette. */
 .atmosphere canvas {
   background: radial-gradient(ellipse at 80% 22%, rgb(102 105 252 / var(--night)), transparent 78%);
-}
-.time-panel input::-moz-range-thumb {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--text);
-  border: 2px solid var(--card);
-  box-shadow: 0 0 0 1px var(--edge);
-}
-@media (max-width: 600px) {
-  .horizon .time-panel {
-    width: 138px;
-  }
-  .horizon .time-panel > div {
-    width: 100%;
-    justify-content: space-between;
-  }
 }
 @media (max-height: 460px) and (min-width: 801px) {
   .thread {

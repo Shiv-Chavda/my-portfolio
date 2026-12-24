@@ -1,5 +1,6 @@
 @import './cover.css';
 @import './portfolio.css';
+@import './interactions.css';
 
 :root {
   --bg: #121319;
@@ -130,22 +131,6 @@ p {
     transform: none;
   }
 }
-::view-transition-new(root) {
-  animation: reveal 0.58s ease-out both;
-}
-::view-transition-old(root) {
-  animation: none;
-}
-@keyframes reveal {
-  from {
-    clip-path: circle(0% at 92% 6%);
-    filter: hue-rotate(65deg);
-  }
-  to {
-    clip-path: circle(145% at 92% 6%);
-    filter: none;
-  }
-}
 dialog {
   color: var(--text);
   background: var(--card);
@@ -270,38 +255,6 @@ select {
 .console .choice button {
   border-color: #ffffff48;
   font-size: 13px;
-}
-.dock button.playing-mini {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  right: 0;
-  background: #171724ed;
-  border: 1px solid #ffffff45;
-  display: flex;
-  justify-content: center;
-  gap: 3px;
-}
-.playing-mini:before {
-  display: none;
-}
-.playing-mini i {
-  width: 3px;
-  height: 16px;
-  border-radius: 5px;
-  background: var(--aqua);
-  animation: pulse 0.75s infinite alternate;
-}
-.playing-mini i:nth-of-type(2) {
-  animation-delay: -0.6s;
-  height: 23px;
-}
-.playing-mini i:nth-of-type(3) {
-  animation-delay: -0.28s;
-  height: 19px;
-}
-.playing-mini i:nth-of-type(4) {
-  animation-delay: -0.49s;
-  height: 12px;
 }
 @keyframes pulse {
   to {
