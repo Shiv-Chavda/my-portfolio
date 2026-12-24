@@ -13,13 +13,7 @@ export const profile = {
 export const about = [
   'I’m Shiv, a software engineer from Gujarat. I studied computer science at IIIT Vadodara and graduated in May 2026.',
   'I like problems you can see on screen. How fast can a line drawn on one phone reach seven others? If one road closes in Ahmedabad, which hospitals might feel it first?',
-  'I build the apps in Flutter and the services behind them in Node.js and Python. Away from the keyboard, I’m usually watching a movie or catching up on One Piece.',
-];
-
-export const highlights = [
- {value:'Flutter', label:'Mobile'},
- {value:'Node.js', label:'Backend'},
- {value:'Python', label:'Data'}
+  'Away from the keyboard, I’m usually watching a movie or catching up on One Piece.',
 ];
 
 export const experience = [
@@ -45,7 +39,9 @@ export const experience = [
     title: 'B.Tech, Computer Science and Engineering',
     org: 'IIIT Vadodara',
     period: 'Dec 2022 – May 2026',
-    points: ['Studied algorithms, operating systems, networking and databases at the Indian Institute of Information Technology Vadodara.'],
+    points: [
+      'Studied algorithms, operating systems, networking and databases at the Indian Institute of Information Technology Vadodara.',
+    ],
   },
 ];
 
@@ -99,7 +95,8 @@ export const projects = [
     title: 'Groove',
     tagline: 'Browse, search and stream music in a Flutter app.',
     tech: ['Flutter', 'Node.js', 'MongoDB'],
-    summary: 'A cross-platform player with search by artist, track or genre and a personal collection of liked songs.',
+    summary:
+      'A cross-platform player with search by artist, track or genre and a personal collection of liked songs.',
     points: [
       'Search waits 300 milliseconds after the last keystroke to avoid a request for every letter.',
       'The Express API serves the catalog from MongoDB. Flutter handles playback and saves preferences locally.',
@@ -137,22 +134,18 @@ export const projects = [
 export const skills = [
   {
     group: 'Languages',
-    color: 'magenta',
     items: ['C', 'C++', 'Dart', 'JavaScript', 'TypeScript', 'Python', 'SQL', 'HTML', 'CSS'],
   },
   {
     group: 'Frameworks',
-    color: 'cyan',
     items: ['Flutter', 'Node.js', 'Express.js', 'React.js', 'FastAPI', 'Tailwind CSS'],
   },
   {
     group: 'Databases',
-    color: 'yellow',
     items: ['PostgreSQL', 'MongoDB', 'Redis', 'Firebase', 'Supabase', 'Neo4j', 'PostGIS', 'Qdrant'],
   },
   {
     group: 'Tools and more',
-    color: 'violet',
     items: [
       'Git and GitHub',
       'Docker',

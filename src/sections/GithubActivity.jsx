@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import Heading from '../components/Heading';
 import { profile } from '../data/content';
 
 const CACHE = 'gh-repos';
-const colors = ['#00e5ff', '#ff2e88', '#ffe14d', '#9b6bff', '#6dffa8', '#ff8a3d', '#8c8ba0'];
+const colors = ['#1bb6bd', '#ff3957', '#ffbd35', '#9474ed', '#42bf83', '#fb8338', '#939299'];
 
 const ago = (date) => {
   const days = Math.max(0, Math.floor((Date.now() - new Date(date)) / 864e5));
@@ -44,6 +45,7 @@ async function loadRepos() {
 export default function GithubActivity() {
   const ref = useRef(null);
   const [repos, setRepos] = useState(null);
+  const [filter, setFilter] = useState(null);
   const [failed, setFailed] = useState(false);
 
   // only ask GitHub once the visitor gets close
@@ -69,6 +71,14 @@ export default function GithubActivity() {
   const other = total - languages.reduce((sum, [, n]) => sum + n, 0);
   if (other) languages.push(['Other', other]);
 
+  const subset = !filter
+    ? repos
+    : repos.filter(({ language }) =>
+        filter === 'Other'
+          ? language && !languages.some(([name]) => name === language)
+          : language === filter,
+      );
+
   return (
     <section id="github" className="section wrap" ref={ref}>
       <Heading>Latest on GitHub</Heading>
@@ -92,18 +102,31 @@ export default function GithubActivity() {
               <ul aria-label="Repositories by main language">
                 {languages.map(([name, n], i) => (
                   <li key={name}>
-                    <i style={{ background: colors[i] }} aria-hidden="true" />
-                    {name} {Math.round((n / total) * 100)}%
+                    <button
+                      type="button"
+                      aria-pressed={filter === name}
+                      onClick={() => setFilter(filter === name ? null : name)}
+                    >
+                      <i style={{ background: colors[i] }} aria-hidden="true" />
+                      {name} {Math.round((n / total) * 100)}%
+                    </button>
                   </li>
                 ))}
               </ul>
             </div>
           )}
-          <ul className="repos">
-            {repos.slice(0, 6).map((r) => (
+          {filter && (
+            <button className="clear-filter" onClick={() => setFilter(null)}>
+              Show all languages ×
+            </button>
+          )}
+          <ul className="repos" aria-live="polite">
+            {subset.slice(0, 6).map((r) => (
               <li key={r.name}>
                 <a className="panel repo" href={r.url} target="_blank" rel="noreferrer">
-                  <strong>{r.name}</strong>
+                  <strong>
+                    {r.name} <ArrowUpRight size={16} aria-hidden="true" />
+                  </strong>
                   {r.about && <span>{r.about}</span>}
                   <small>
                     {r.language ? `${r.language}, updated ` : 'Updated '}
@@ -114,7 +137,7 @@ export default function GithubActivity() {
             ))}
           </ul>
           <a className="github-link" href={profile.github} target="_blank" rel="noreferrer">
-            More on GitHub ↗
+            More on GitHub <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </>
       )}

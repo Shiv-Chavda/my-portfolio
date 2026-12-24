@@ -11,7 +11,7 @@ export default function Projects({ openMusic }) {
   return (
     <section id="projects" className="section wrap">
       <div className="section-top">
-        <Heading>Projects</Heading>
+        <Heading>Selected projects</Heading>
         <div className="choice">
           <button aria-label="Grid view" aria-pressed={!list} onClick={() => setList(false)}>
             <LayoutGrid />
@@ -23,12 +23,7 @@ export default function Projects({ openMusic }) {
       </div>
       <div className={'comic-grid ' + (list ? 'list' : '')}>
         {projects.map((p) => (
-          <button
-            key={p.slug}
-            className="project minor"
-            onClick={() => setOpen(p)}
-            aria-haspopup="dialog"
-          >
+          <button key={p.slug} className="project" onClick={() => setOpen(p)} aria-haspopup="dialog">
             <span className="project-art">
               <ProjectArt slug={p.slug} />
             </span>
@@ -36,7 +31,7 @@ export default function Projects({ openMusic }) {
               <strong>{p.title}</strong>
               <span>{p.tagline}</span>
               <span className="chips">
-                {p.tech.slice(0, 4).map((t) => (
+                {p.tech.slice(0, 3).map((t) => (
                   <span key={t}>{t}</span>
                 ))}
               </span>

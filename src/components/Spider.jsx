@@ -65,6 +65,9 @@ export default function Spider() {
     const resize = () => {
       width = root.clientWidth;
       height = root.clientHeight;
+      x = Math.max(-width * 0.48, Math.min(width * 0.48, x));
+      y = Math.max(-height * 0.65, Math.min(height * 0.46, y));
+      paint();
     };
     const size = new ResizeObserver(resize);
     size.observe(root);
@@ -150,6 +153,7 @@ export default function Spider() {
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(timeout);
+      delete root.dataset.happy;
       size.disconnect();
       seen.disconnect();
       pet.removeEventListener('pointerdown', start);

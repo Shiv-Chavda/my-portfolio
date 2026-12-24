@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Briefcase, Mail, Phone, Send, Terminal } from 'lucide-react';
+import { Mail, Phone, Send } from 'lucide-react';
+import { Github, Linkedin } from '../components/Marks';
 import CopyEmail from '../components/CopyEmail';
 import Heading from '../components/Heading';
 import { profile } from '../data/content';
@@ -7,8 +8,8 @@ import { profile } from '../data/content';
 const links = [
   { icon: Mail, label: profile.email, href: `mailto:${profile.email}` },
   { icon: Phone, label: profile.phone, href: `tel:${profile.phone.replaceAll(' ', '')}` },
-  { icon: Terminal, label: 'github.com/Shiv-Chavda', href: profile.github },
-  { icon: Briefcase, label: 'linkedin.com/in/shivchavda', href: profile.linkedin },
+  { icon: Github, label: 'github.com/Shiv-Chavda', href: profile.github },
+  { icon: Linkedin, label: 'linkedin.com/in/shivchavda', href: profile.linkedin },
 ];
 
 export default function Contact() {
@@ -35,7 +36,9 @@ export default function Contact() {
   return (
     <section id="contact" className="section wrap">
       <Heading>Get in touch</Heading>
-      <p className="lede">Ready to start a project, or have a question about my work? Send me a message.</p>
+      <p className="lede">
+        Have a question about a project or a role in mind? I’d love to hear from you.
+      </p>
       <div className="contact">
         <form className="panel form" onSubmit={submit}>
           <label htmlFor="name">Your name</label>
