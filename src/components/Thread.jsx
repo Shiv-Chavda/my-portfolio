@@ -31,9 +31,16 @@ export default function Thread() {
     }
     function layout() {
       extent = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      targets.forEach(
-        (t, i) => (anchors[i].style.top = Math.min(100, (100 * t.offsetTop) / extent) + '%'),
-      );
+      // Keep all jump targets usable even when the GitHub fallback collapses
+      // or the last few sections fit together in one tall viewport.
+      const gap = Math.min(100 / (targets.length - 1), 3000 / rail.offsetHeight);
+      const offsets = targets.map((t) => (100 * t.offsetTop) / extent);
+      let limit = 100;
+      for (let i = offsets.length - 1; i >= 0; i--) {
+        const position = Math.max(i * gap, Math.min(limit, offsets[i]));
+        anchors[i].style.top = position + '%';
+        limit = position - gap;
+      }
       request();
     }
     const observer = new ResizeObserver(layout);

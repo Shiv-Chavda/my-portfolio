@@ -61,7 +61,10 @@ test('project details, keyboard dismissal and project links', async ({ page }) =
   await expect(page.getByRole('dialog')).toContainText('YtMate');
   await page.keyboard.press('Escape');
   await page.locator('.project').first().click();
-  await expect(page.getByRole('link',{name:'View code'})).toHaveAttribute('href','https://github.com/Shiv-Chavda/citybrain');
+  await expect(page.getByRole('link', { name: 'View code' })).toHaveAttribute(
+    'href',
+    'https://github.com/Shiv-Chavda/citybrain',
+  );
 });
 test('contact form and repository preview use mocked services', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -84,15 +87,22 @@ test('dock stays clear of buttons and controls', async ({ page }) => {
     [1920, 1080],
   ]) {
     await page.setViewportSize({ width, height });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    const dock = await page.locator('.dock').boundingBox();
-    for (const sel of ['.horizon .player', '.horizon .time-panel', '.intro .actions']) {
-      const r = await page.locator(sel).boundingBox();
-      expect(
-        r.y + r.height <= dock.y || r.x + r.width <= dock.x || dock.x + dock.width <= r.x,
-        sel + ' at ' + width,
-      ).toBe(true);
-    }
+    // Measure everything in one frame, including the partially transparent dock.
+    const { scrollWidth, overlaps } = await page.evaluate(() => {
+      const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const dock = rect('.dock');
+      const overlaps = ['.horizon .player', '.horizon .time-panel', '.intro .actions'].filter(
+        (selector) => {
+          const r = rect(selector);
+          return (
+            r.bottom > dock.top && r.top < dock.bottom && r.right > dock.left && r.left < dock.right
+          );
+        },
+      );
+      return { scrollWidth: document.documentElement.scrollWidth, overlaps };
+    });
+    expect(scrollWidth).toBe(width);
+    expect(overlaps, 'Dock overlap at width ' + width).toEqual([]);
   }
 });
 test('automated accessibility scan on both palettes', async ({ page }) => {
@@ -150,4 +160,115 @@ test('offline services keep a GitHub link and preserve the unsent message', asyn
   await button(page, 'Send message').click();
   await expect(page.getByRole('status')).toContainText('did not send');
   await expect(page.getByLabel('Your message')).toHaveValue('Please keep this message');
+});
+
+test('the introduction cycles roles without shifting the actions and lets visitors pause', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(page.locator('.hero img, #playground')).toHaveCount(0);
+  await button(page, 'Settings').click();
+  await page.getByLabel('Graphics').selectOption('High');
+  await button(page, 'Close').click();
+  const role = page.locator('.role-swap');
+  const initial = await role.textContent();
+  const position = await page.locator('.intro .actions').boundingBox();
+  const color = await role.evaluate((el) => getComputedStyle(el).color);
+  await expect(role).not.toHaveText(initial, { timeout: 6500 });
+  await button(page, 'Pause changing roles').click();
+  expect(await role.evaluate((el) => getComputedStyle(el).color)).not.toBe(color);
+  const labels = new Set();
+  for (let i = 0; i < 4; i++) {
+    labels.add(await role.textContent());
+    expect((await page.locator('.intro .actions').boundingBox()).y).toEqual(position.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await role.click();
+  }
+  expect([...labels].sort()).toEqual([
+    'Backend Developer',
+    'Flutter Developer',
+    'Full Stack Developer',
+    'Software Developer',
+  ]);
+  await button(page, 'Resume changing roles').click();
+  await expect(button(page, 'Pause changing roles')).toBeVisible();
+});
+
+test('Pip can be dragged and tapped and stays attached after a reduced motion resize', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('html')).toHaveAttribute('data-fx', 'lite');
+  const spider = button(page, 'Give Pip the spider a swing');
+  const center = await spider.boundingBox();
+  await page.mouse.move(center.x + center.width / 2, center.y + center.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(center.x + center.width / 2 - 60, center.y);
+  await expect.poll(async () => (await spider.boundingBox()).x).toBeLessThan(center.x - 40);
+  await page.mouse.up();
+  await expect(page.locator('.swing')).toHaveAttribute('data-happy', 'true');
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expect
+    .poll(() =>
+      page.locator('.swing').evaluate((el) => {
+        const line = el.querySelector('line').getBoundingClientRect(),
+          pet = el.querySelector('button').getBoundingClientRect();
+        return Math.hypot(line.bottom - pet.y - pet.height / 2, line.right - pet.x - pet.width / 2);
+      }),
+    )
+    .toBeLessThan(2);
+  await spider.press('Enter');
+  await expect(spider.locator('span')).toBeVisible();
+  await expect(page.locator('.freeze')).toHaveCount(0);
+});
+
+test('reading thread follows section jumps, changing document height and the end of the page', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const tracker = page.locator('.tracker span');
+  await expect(tracker).toHaveText('0%');
+  await page.getByRole('link', { name: 'Jump to Work' }).click();
+  await expect(page).toHaveURL(/#projects$/);
+  await expect(page.locator('.thread')).toHaveAttribute('data-started', 'true');
+  const start = Number.parseInt(await tracker.textContent());
+  expect(start).toBeGreaterThan(0);
+  await button(page, 'List view').click();
+  // At some widths both layouts round to the same percentage. Compare
+  // the thread to the actual scroll distance, then expand a closed job.
+  const error = () =>
+    page.locator('.thread').evaluate((nav) => {
+      const measured = (100 * scrollY) / (document.documentElement.scrollHeight - innerHeight);
+      return Math.abs(measured - parseFloat(nav.style.getPropertyValue('--progress')));
+    });
+  await expect.poll(error).toBeLessThan(0.001);
+  await page
+    .locator('details')
+    .nth(1)
+    .evaluate((job) => {
+      job.open = true;
+    });
+  await expect.poll(async () => Number.parseInt(await tracker.textContent())).toBeLessThan(start);
+  await expect.poll(error).toBeLessThan(0.001);
+  await page.getByRole('link', { name: 'Jump to Contact' }).click();
+  await expect(page.locator('.repo').first()).toBeVisible();
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect(tracker).toHaveText('100%');
+  await page.getByRole('link', { name: 'Jump to Home' }).click();
+  await expect(tracker).toHaveText('0%');
+});
+
+test('profile flip, timeline, tool groups and language filters are operable', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await button(page, 'Swap portrait').click();
+  await expect(page.locator('.snapshot')).toContainText('Class of 2026');
+  await page.locator('summary').nth(1).click();
+  await expect(page.locator('details').nth(1).locator('.points')).toBeVisible();
+  await button(page, 'Databases').click();
+  await expect(page.locator('.stickers')).toContainText('PostGIS');
+  await page.locator('#github').scrollIntoViewIfNeeded();
+  await button(page, 'Dart 100%').click();
+  await expect(button(page, 'Dart 100%')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.clear-filter').click();
+  await expect(button(page, 'Dart 100%')).toHaveAttribute('aria-pressed', 'false');
 });

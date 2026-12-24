@@ -6,6 +6,7 @@ export default function Particles() {
   const ref = useRef();
   const { full, quality, dark, time } = useFx();
   const dusk = Math.abs(Math.sin((time * Math.PI) / 720));
+  const night = Math.max(0, Math.cos((time * Math.PI) / 720));
   const tint = time < 720 ? '#fa9644' : '#fd4666';
   useEffect(() => {
     if (!full) return;
@@ -93,6 +94,7 @@ export default function Particles() {
     });
     observer.observe(c);
     window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('scroll', clear, { passive: true });
     document.addEventListener('pointerleave', clear);
     document.addEventListener('visibilitychange', wake);
     return () => {
@@ -101,6 +103,7 @@ export default function Particles() {
       cancelAnimationFrame(frame);
       ctx.clearRect(0, 0, w, h);
       window.removeEventListener('pointermove', move);
+      window.removeEventListener('scroll', clear);
       document.removeEventListener('pointerleave', clear);
       document.removeEventListener('visibilitychange', wake);
     };
@@ -109,7 +112,12 @@ export default function Particles() {
     <div
       className="atmosphere"
       aria-hidden="true"
-      style={{ '--glow': tint, '--haze': dusk * 0.25, '--sun-x': time / 14.4 + '%' }}
+      style={{
+        '--glow': tint,
+        '--haze': dusk * 0.24,
+        '--night': night * 0.18,
+        '--sun-x': time / 14.4 + '%',
+      }}
     >
       <canvas ref={ref} />
     </div>

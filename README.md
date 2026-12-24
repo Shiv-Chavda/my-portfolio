@@ -1,8 +1,8 @@
 # SHIV//VERSE
 
-Shiv Chavda’s interactive engineering portfolio. React and Vite render an illustrated rooftop, project case studies, a playground and a contact form. The illustrations, fonts and synthesized music are local to the site.
+Shiv Chavda’s engineering portfolio, built with React and Vite. The introduction combines hand-lettered type, a small SVG spider and a pointer-reactive dot field. The work index opens six short, code-linked case studies.
 
-## Development
+## Run locally
 
 Use Node 22.12+ or Node 24 and npm.
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-## Verification
+## Check a change
 
 ```sh
 npm run lint
@@ -20,17 +20,19 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright builds and serves the production bundle at port 4173. Set `CHROMIUM_PATH` to use an existing Chromium binary. The browser tests cover the scene, dock at seven viewport sizes, keyboard and audio controls, project demos, contact states and automated accessibility checks. GitHub and Formspree requests are intercepted in tests. For a manual graphics check, open Playground, choose Skyline and use Boost and Pause. Select Low under Settings to see the drawn fallback.
+Playwright builds and serves the production bundle on port 4173. To use an existing Chromium binary, set `CHROMIUM_PATH`. Tests intercept GitHub and Formspree requests. They exercise the role rotation, spider, scroll tracker, project dialogs, keyboard controls, palette changes, audio controls and contact states. They also check seven viewport sizes and run automated accessibility scans in both palettes.
 
-## Editing
+## Interaction guide
 
-- Profile, résumé, links, experience, projects and skills live in `src/data/content.js`. Update the slug mapping in `src/components/ProjectArt.jsx` to add a project cover.
-- The rooftop blends three local illustrations from `public/verse`. Each has a smaller WebP variant. The 24-hour slider also controls the light in the 3D scene. The live clock stays on India Standard Time. The small clock beside the slider syncs the scene to IST.
-- Interface, graphics and volume preferences are stored under `verse-2` in local storage. Playback requires user interaction. The player title opens the track list and eight drum pads. Music and pad volume share one control. Interaction sounds have a separate switch and volume.
-- The city loads Three.js on demand, uses instanced buildings and shaders, pauses offscreen and reduces resolution under load. Reduced motion, data saving or Low graphics keep the illustrated skyline. The independently interactive CityBrain graph uses sample roads and the DoodleIt canvas is local.
-- Press `/` or Ctrl/Cmd+K to open the command palette. Type `help` for commands and `play` for the rooftop challenge. The two secret keyboard sequences are in `src/components/EasterEggs.jsx`.
-- GitHub activity uses public repositories and a session cache. Form submissions use the existing Formspree endpoint. No API keys are required.
+- Click a role to step through the titles manually. The adjacent play and pause control switches automatic rotation. Drag Pip, release, or focus the spider and press Enter. The scroll thread doubles as a section index on larger screens.
+- The 24-hour slider moves the background light. With **Follow scene**, the palette also changes at 06:30 and 18:00. The clock beside the slider syncs the scene to India Standard Time. The header always shows the live time in India.
+- Settings persist under `verse-2` in local storage. Reduced motion and Low graphics stop automatic role changes, physics, canvas animation and transitions. The title and spider stay interactive.
+- Sound starts after user interaction. The player title opens the track list and eight drum pads. Music and pad volume share one control. Interaction sounds have a separate switch and volume.
+- Press `/` or Ctrl/Cmd+K to open the terminal. Type `help` for commands. Tab completes a command and the up arrow recalls previous entries.
+- Switch between grid and list views, flip the portrait, expand job entries or filter GitHub repositories by language. Public repository data is fetched near the GitHub section and cached for the session. The contact form uses Formspree.
 
-## Preview
+## Maintenance
 
-Changes on `portfolio-v2` receive branch previews from the connected Vercel project. Keep this branch separate from production until the design is approved.
+Update portfolio content and links in `src/data/content.js`. Match each project slug with an SVG in `src/components/ProjectArt.jsx`. The introduction and navigation styles live in `src/cover.css`, with the content sections in `src/portfolio.css`. Fonts, portrait variants, favicon and social preview are served locally.
+
+Changes on `portfolio-v2` receive a branch preview from Vercel. Production stays on `main`.

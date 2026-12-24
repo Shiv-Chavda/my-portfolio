@@ -55,6 +55,7 @@ export default function FxProvider({ children }) {
   useLayoutEffect(() => {
     document.documentElement.dataset.fx = full ? 'full' : 'lite';
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#121319' : '#faf9f6';
   }, [dark, full]);
   useEffect(() => {
     const save = () => {
