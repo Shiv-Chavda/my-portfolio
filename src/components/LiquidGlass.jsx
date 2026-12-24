@@ -46,6 +46,9 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
       if (!settled) frame = requestAnimationFrame(draw);
     }
     function show(e) {
+      // A new press always belongs to a new gesture, even if it occurs
+      // during the preceding swipe's compatibility-click window.
+      if (e.type === 'pointerdown') cancelClickUntil = 0;
       const el = e.target.closest('a,button');
       let i = controls.indexOf(el);
       const rect = element.getBoundingClientRect();
