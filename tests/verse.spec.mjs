@@ -36,10 +36,10 @@ test('the live IST clock is independent of the saved palette', async ({ page }) 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 test('audio starts enabled, saves mute, and the old terminal shortcuts are gone', async ({ page }) => {
-  await button(page, 'Mute effects').click();
-  await expect(button(page, 'Enable effects')).toBeVisible();
+  await button(page, 'Mute sound').click();
+  await expect(button(page, 'Enable sound')).toBeVisible();
   await page.reload();
-  await expect(button(page, 'Enable effects')).toBeVisible();
+  await expect(button(page, 'Enable sound')).toBeVisible();
   await page.keyboard.press('Control+k');
   await page.keyboard.press('/');
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -376,6 +376,11 @@ test('steel project tones and sampled foley respect the sound switch', async ({ 
   await expect.poll(() => page.evaluate(() => window.samplesPlayed.length)).toBeGreaterThan(0);
   await page.locator('h1 [data-pad]').first().hover();
   await expect.poll(() => page.evaluate(() => window.notesPlayed.length)).toBe(3);
+  const signature = button(page, 'Play the letters in Shiv Chavda');
+  await signature.press('Enter');
+  await signature.press('Space');
+  await expect.poll(() => page.evaluate(() => window.notesPlayed.length)).toBe(9);
+  expect(await page.evaluate(() => window.notesPlayed[3] !== window.notesPlayed[6])).toBe(true);
   await page.waitForFunction(
     () => performance.getEntriesByType('resource').filter((r) => r.name.includes('/sfx/')).length === 4,
   );
@@ -390,9 +395,10 @@ test('steel project tones and sampled foley respect the sound switch', async ({ 
   expect(new Set(tones.filter((_, i) => i % 3 === 0)).size).toBe(6);
   await button(page, 'Swap portrait').click();
   await expect.poll(() => page.evaluate(() => window.samplesPlayed.some((d) => d > 0.42))).toBe(true);
-  await button(page, 'Mute effects').click();
+  await button(page, 'Mute sound').click();
   const count = await page.evaluate(() => window.notesPlayed.length);
   await projects.first().hover();
+  await signature.press('Space');
   expect(await page.evaluate(() => window.notesPlayed.length)).toBe(count);
 });
 

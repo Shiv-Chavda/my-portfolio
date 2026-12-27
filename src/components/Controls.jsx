@@ -48,7 +48,7 @@ export function Bar() {
           <button
             data-mute
             onClick={toggleSound}
-            aria-label={prefs.sfx ? 'Mute effects' : 'Enable effects'}
+            aria-label={prefs.sfx ? 'Mute sound' : 'Enable sound'}
             title="Sound and music"
           >
             {prefs.sfx ? <Volume2 /> : <VolumeX />}

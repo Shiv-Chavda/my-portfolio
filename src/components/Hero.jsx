@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Mail, Pause, Play } from 'lucide-react';
+import { strike } from '../fx/audio';
+import { tongues } from '../fx/pads';
 import { profile } from '../data/content';
 import { Bar } from './Controls';
 import { Github, Linkedin } from './Marks';
@@ -57,10 +59,46 @@ function Roles() {
 }
 function Lettering({ word, offset = 0 }) {
   return Array.from(word, (letter, i) => (
-    <b key={i} data-pad={(offset + i) % 8}>
+    <b key={i} data-pad={(offset + i) % tongues.length}>
       {letter}
     </b>
   ));
+}
+// A single keyboard stop plays successive letters. Pointer users can pick
+// one directly, and swiping over the printed title still scrolls the page.
+function Signature() {
+  const { prefs, full } = useFx();
+  const next = useRef(0);
+  function play(e) {
+    const letters = e.currentTarget.querySelectorAll('b');
+    const chosen = e.target.closest('b') || letters[next.current];
+    next.current = (Array.prototype.indexOf.call(letters, chosen) + 1) % letters.length;
+    if (prefs.sfx) strike(tongues[Number(chosen.dataset.pad)][1], prefs.effects, true);
+    if (full) {
+      chosen.animate(
+        [
+          { translate: '0 0' },
+          { translate: '0 -.16em', offset: 0.36 },
+          { translate: '0 .02em', offset: 0.76 },
+          { translate: '0 0' },
+        ],
+        { duration: 370, easing: 'ease-out' },
+      );
+    }
+  }
+  return (
+    <button
+      type="button"
+      className="signature"
+      aria-label="Play the letters in Shiv Chavda"
+      onClick={play}
+    >
+      <Lettering word="Shiv" />{' '}
+      <span>
+        <Lettering word="Chavda" offset={4} />
+      </span>
+    </button>
+  );
 }
 export default function Hero() {
   return (
@@ -85,10 +123,7 @@ export default function Hero() {
             </svg>
           </div>
           <h1 aria-label="Shiv Chavda">
-            <Lettering word="Shiv" />{' '}
-            <span>
-              <Lettering word="Chavda" offset={4} />
-            </span>
+            <Signature />
             <svg viewBox="0 0 60 56" aria-hidden="true">
               <path d="M8 32L17 6L22 9L12 32ZM17 39L47 17L50 22L20 42ZM22 48L52 44L51 50L22 51Z" />
             </svg>

@@ -5,7 +5,7 @@ import { useFx } from '../fx/fxContext';
 // Slowly drifting dots connect into strands within reach of the pointer.
 export default function Particles() {
   const ref = useRef();
-  const { full, quality, dark } = useFx();
+  const { full, dark } = useFx();
   useEffect(() => {
     if (!full) return;
     const c = ref.current,
@@ -22,16 +22,13 @@ export default function Particles() {
     function resize() {
       w = c.clientWidth;
       h = c.clientHeight;
-      const dpr = Math.min(devicePixelRatio, quality === 'High' ? 2 : 1.4);
+      const dpr = Math.min(devicePixelRatio, 1.4);
       c.width = w * dpr;
       c.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       let seed = 187;
       const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      const count = Math.min(
-        quality === 'Medium' ? 60 : quality === 'High' ? 170 : 112,
-        Math.ceil((w * h) / 7400),
-      );
+      const count = Math.min(104, Math.ceil((w * h) / 7400));
       dots = Array.from({ length: count }, () => ({
         u: rand() * w,
         v: rand() * h,
@@ -46,7 +43,8 @@ export default function Particles() {
       frame = 0;
       if (!visible || document.hidden) return;
       frame = requestAnimationFrame(draw);
-      if (t - then < 1000 / (quality === 'Medium' ? 24 : 40)) return;
+      // Drifting dots can tick slowly when nobody is interacting.
+      if (t - then < (px < 0 ? 50 : 24)) return;
       then = t;
       ctx.clearRect(0, 0, w, h);
       const ink = dark ? '#e5edff' : '#2a2943';
@@ -78,9 +76,8 @@ export default function Particles() {
     }
     function move(e) {
       if (visible) {
-        const r = c.getBoundingClientRect();
-        px = e.clientX - r.left;
-        py = e.clientY - r.top;
+        px = e.clientX;
+        py = e.clientY + scrollY;
       }
     }
     function clear() {
@@ -105,7 +102,7 @@ export default function Particles() {
       document.removeEventListener('pointerleave', clear);
       document.removeEventListener('visibilitychange', wake);
     };
-  }, [dark, full, quality]);
+  }, [dark, full]);
   return (
     <div className="atmosphere" aria-hidden="true">
       <Skyline />

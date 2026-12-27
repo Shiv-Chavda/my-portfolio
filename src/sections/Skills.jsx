@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, Braces, Boxes, Database, Terminal } from 'lucide-react';
+import { ArrowUpRight, Braces, Boxes, Database, Wrench } from 'lucide-react';
 import Heading from '../components/Heading';
 import { projects, skills } from '../data/content';
 
@@ -23,7 +23,7 @@ const examples = [
     copy: 'CityBrain uses Neo4j to follow connected roads and PostGIS to find nearby hospitals.',
   },
   {
-    icon: Terminal,
+    icon: Wrench,
     slug: 'doodleit',
     color: '#ba9afa',
     copy: 'In DoodleIt, Socket.IO sends each brush stroke to the other players in the room.',

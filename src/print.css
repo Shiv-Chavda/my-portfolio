@@ -124,6 +124,12 @@
   mask-image: radial-gradient(ellipse 51% 51% at 25% 24%, transparent 0 80%, black 81%);
   opacity: 0.78;
 }
+.signature {
+  letter-spacing: inherit;
+  text-shadow: inherit;
+  paint-order: inherit;
+  -webkit-text-stroke: inherit;
+}
 .intro h1 b {
   display: inline-block;
   font: inherit;
@@ -133,16 +139,26 @@
     transform 0.38s cubic-bezier(0.22, 1.75, 0.43, 1),
     text-shadow 0.28s;
 }
-.intro h1 b:is(:hover, :active) {
-  transform: translateY(-0.09em) rotate(-7deg) scale(1.13);
-  text-shadow:
-    -0.048em 0.03em #11d2eb,
-    0.042em 0.08em #fe3563,
-    0.06em 0.095em #181820;
-  transition-duration: 0.14s;
-}
-.intro h1 b:nth-of-type(even):is(:hover, :active) {
-  transform: translateY(-0.11em) rotate(6deg) scale(1.12);
+@media (hover: hover) and (pointer: fine) {
+  .intro h1 b:hover {
+    position: relative;
+    z-index: 1;
+    transform: translateY(-0.1em) rotate(-6deg) scale(1.09);
+    text-shadow:
+      -0.037em 0.03em #11d2eb,
+      0.04em 0.066em #fe3563,
+      0.06em 0.08em #181820;
+    transition-duration: 0.14s;
+  }
+  .intro h1 b:nth-of-type(even):hover {
+    transform: translateY(-0.11em) rotate(5deg) scale(1.09);
+  }
+  .intro h1 b:has(+ b:hover) {
+    transform: translateX(-0.032em);
+  }
+  .intro h1 b:hover + b {
+    transform: translateX(0.032em);
+  }
 }
 @media (min-width: 801px) {
   .intro {

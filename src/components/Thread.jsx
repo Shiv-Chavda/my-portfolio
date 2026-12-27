@@ -124,7 +124,7 @@ export default function Thread() {
   }, []);
   return (
     <>
-      <nav ref={ref} aria-label="Reading progress" className="thread">
+      <nav ref={ref} aria-label="Reading progress" className="thread" data-lg-ignore="">
         <svg aria-hidden="true">
           <path className="mesh" />
           <path className="echo" />

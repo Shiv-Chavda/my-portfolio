@@ -150,11 +150,11 @@ export default function Spider({ tip }) {
       pet.style.setProperty('--look-x', gazeX.toFixed(2) + 'px');
       pet.style.setProperty('--look-y', gazeY.toFixed(2) + 'px');
       previousTrack = progress;
-      pet.style.width = size + 'px';
+      if (pet.style.width !== size + 'px') pet.style.width = size + 'px';
       pet.style.transform =
         'translate3d(' + cx + 'px,' + cy + 'px,0) translate(-50%,-50%) rotate(' + angle + 'deg)';
       if (root.dataset.riding !== String(riding)) root.dataset.riding = String(riding);
-      perch.style.opacity = String(1 - progress);
+      if (perch.style.opacity !== String(1 - progress)) perch.style.opacity = String(1 - progress);
       line.setAttribute('x1', anchorX);
       line.setAttribute('y1', anchorY);
       line.setAttribute('x2', cx);
@@ -269,7 +269,7 @@ export default function Spider({ tip }) {
     };
   }, [tip, full, prefs.sfx]);
   return (
-    <div className="swing" ref={ref}>
+    <div className="swing" data-lg-ignore="" ref={ref}>
       <svg className="silk" aria-hidden="true">
         <line />
       </svg>

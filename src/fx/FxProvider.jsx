@@ -36,7 +36,6 @@ export default function FxProvider({ children }) {
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
   const weak =
     navigator.connection?.saveData || navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2;
-  const quality = weak ? 'Low' : 'Auto';
   const full = !reduced && !weak;
   const dark = prefs.theme === 'dark';
   const update = (patch) => set((prev) => ({ ...prev, ...patch }));
@@ -66,7 +65,7 @@ export default function FxProvider({ children }) {
   useEffect(() => {
     let pop = 0;
     const target = (e) => e.target.closest('button,a,summary,[data-pad]');
-    const projectTone = (el) => {
+    const padTone = (el) => {
       const pad = tongues[Number(el.dataset.pad)];
       if (pad) strike(pad[1], prefs.effects, true);
     };
@@ -80,7 +79,7 @@ export default function FxProvider({ children }) {
         el.closest('.notes')
       )
         return;
-      if (el.matches('[data-pad]')) projectTone(el);
+      if (el.matches('[data-pad]')) padTone(el);
       else if (el.closest('#skills,#experience,.cover')) sound('paper', 1.5, 0.25, true);
       else if (el.closest('.dock,.tools')) sound('glass', 1.35, 0.27, true);
       else if (el.closest('#github,#contact')) sound('glass', 0.85, 0.26, true);
@@ -95,9 +94,10 @@ export default function FxProvider({ children }) {
         return;
       unlock();
       volumes(prefs.music, prefs.effects);
+      if (el?.closest('.signature')) return;
       if (!el) sound('glass', [1.55, 0.97, 1.19, 1.76, 1.08][pop++ % 5], 0.58);
       else if (el.matches('[data-pad]')) {
-        if (e.pointerType !== 'mouse') projectTone(el);
+        if (e.pointerType !== 'mouse') padTone(el);
         else sound('paper');
       } else if (el.matches('.cover'))
         sound('peel', el.getAttribute('aria-pressed') === 'true' ? 1.28 : 1, 1.15);
@@ -157,7 +157,7 @@ export default function FxProvider({ children }) {
     update({ sfx: !prefs.sfx });
   }
   return (
-    <FxContext.Provider value={{ prefs, update, dark, full, theme, quality, toggleSound }}>
+    <FxContext.Provider value={{ prefs, update, dark, full, theme, toggleSound }}>
       {children}
     </FxContext.Provider>
   );
