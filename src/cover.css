@@ -51,9 +51,6 @@
 .tools,
 .clock,
 .dock,
-.horizon,
-.player,
-.time-panel > div,
 .hello,
 .role {
   display: flex;
@@ -103,7 +100,6 @@
 .tools button,
 .dock a,
 .dock button,
-.time-panel button,
 .social a,
 .freeze {
   border-radius: 50%;
@@ -112,19 +108,15 @@
   display: grid;
   place-items: center;
 }
-.tools button svg,
-.player svg,
-.time-panel svg {
+.tools button svg {
   height: 18px;
   width: 18px;
   stroke-width: 1.85;
 }
 .tools button:hover,
 .dock :is(button, a):hover,
-.player button:not(.disc):hover,
 .social a:hover,
-.freeze:hover,
-.time-panel button:hover {
+.freeze:hover {
   background: var(--edge);
 }
 .intro {
@@ -416,18 +408,6 @@
     transform: translateY(-19px) scale(0.8);
   }
 }
-/* Compact independent controls */
-.horizon {
-  gap: 20px;
-  margin-top: 40px;
-  justify-content: space-between;
-}
-.horizon .glass {
-  background: none;
-  backdrop-filter: none;
-  box-shadow: none;
-  border: 0;
-}
 .dock {
   display: flex;
   gap: 4px;
@@ -527,7 +507,6 @@
   .time-panel {
     gap: 6px;
   }
-
 }
 @media (max-width: 600px) {
   .bar {
@@ -595,10 +574,6 @@
     left: 110%;
     transform: scaleY(-1);
   }
-  .horizon {
-    margin-top: 32px;
-    gap: 4px;
-  }
   .social {
     gap: 0;
     margin: 0;
@@ -617,13 +592,12 @@
     width: min(11.6vw, 43px);
     height: min(11.6vw, 43px);
   }
-  .dock a:first-child span {
+  .dock a:first-of-type span {
     left: 0;
   }
-  .dock button span {
+  .dock a:last-of-type span {
     right: 0;
   }
-
 }
 @media (max-width: 374px) {
   .bar .clock i {
@@ -685,59 +659,7 @@
   .intro > p {
     margin: 14px 0 15px;
   }
-  .horizon {
-    margin-top: 17px;
-  }
   .perch {
     height: 42px;
-  }
-}
-
-/* A cool wash at midnight, even when the visitor has pinned a palette. */
-.atmosphere canvas {
-  background: radial-gradient(ellipse at 80% 22%, rgb(102 105 252 / var(--night)), transparent 78%);
-}
-.horizon .drum-launch {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  color: var(--text);
-  font-weight: 600;
-  width: auto;
-  font-size: 14px;
-  padding-right: 8px;
-}
-.drum-launch > svg {
-  width: 34px;
-  height: 34px;
-  padding: 7px;
-  background: var(--text);
-  border-radius: 50%;
-  color: var(--bg);
-  box-shadow: 2px 2px var(--red);
-}
-.drum-launch > i {
-  display: flex;
-  gap: 2px;
-  align-items: center;
-}
-.drum-launch i i {
-  width: 2px;
-  background: var(--pop);
-  border-radius: 2px;
-}
-.drum-launch:hover i i {
-  animation: pulse 0.4s infinite alternate;
-}
-.drum-launch:hover i i:nth-child(odd) {
-  animation-delay: -0.35s;
-}
-@media (max-width: 600px) {
-  .horizon .drum-launch {
-    font-size: 13px;
-    gap: 7px;
-  }
-  .drum-launch > i {
-    display: none;
   }
 }

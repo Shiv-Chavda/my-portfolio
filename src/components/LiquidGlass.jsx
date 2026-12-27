@@ -1,15 +1,48 @@
 import { useLayoutEffect, useRef } from 'react';
+import { capsuleRadii, shape, createGlassScene } from '@moerat/liquid-glass';
 import { useFx } from '../fx/fxContext';
 
-// Magnify only the glyphs. Stable hit areas let a pointer slide across the dock.
+// One renderer captures the whole page for both surfaces. Keep controls in
+// the DOM, with the same swipe geometry on browsers without GPU support.
+let scene,
+  users = 0;
+function mountSurface(element) {
+  scene ??= createGlassScene({
+    root: document.getElementById('root'),
+    appearance: document.documentElement.dataset.theme || 'light',
+    specular: true,
+    adaptive: false,
+  });
+  const handle = scene.addSurface(element, {
+    radius: 'capsule',
+    material: 'regular',
+    floating: true,
+    specular: true,
+    labelsInGlass: false,
+    overhang: 18,
+    lensHeight: 52,
+  });
+  users++;
+  return handle;
+}
+function detach(handle) {
+  handle.remove();
+  if (--users === 0) {
+    scene.destroy();
+    scene = null;
+  }
+}
 export default function LiquidGlass({ as: Tag = 'div', children, className, ...props }) {
   const root = useRef();
-  const { full } = useFx();
+  const { full, dark } = useFx();
   useLayoutEffect(() => {
     const element = root.current;
+    const surface = full ? mountSurface(element) : null;
     const controls = [...element.querySelectorAll(':scope > a,:scope > button')];
     const bubble = element.querySelector('.lens');
-    let swipe,
+    let width,
+      height,
+      swipe,
       cancelClickUntil = 0;
     let pos,
       target,
@@ -18,6 +51,7 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
       centers = [],
       widths = [];
     function measure() {
+      height = element.clientHeight;
       centers = controls.map((el) => el.offsetLeft + el.offsetWidth / 2);
       widths = controls.map((el) => el.offsetWidth);
     }
@@ -29,6 +63,14 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
       const settled = Math.abs(error) < 0.1 && Math.abs(speed) < 0.1;
       if (settled) pos = target;
       const stretch = Math.min(0.42, Math.abs(speed) / 60);
+      if (surface) {
+        const w = width * (1 + stretch),
+          h = (height - 2) * (1 - stretch * 0.4);
+        const lens = { x: pos - w / 2, y: (height - h) / 2, width: w, height: h };
+        surface.setShapes([
+          shape('lens', lens, capsuleRadii(lens), { lift: 1, magnify: 1.24, alpha: 1 }),
+        ]);
+      }
       bubble.style.transform =
         'translate3d(' +
         pos +
@@ -72,11 +114,13 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
       }
       element.setAttribute('data-lens', '');
       bubble.style.setProperty('--shine', 50 + dx * 0.9 + '%');
-      bubble.style.width = widths[i] + 6 + 'px';
+      width = widths[i] + 6;
+      bubble.style.width = width + 'px';
       if (!frame) draw();
     }
     function hide() {
       swipe = null;
+      surface?.setShapes([]);
       element.removeAttribute('data-lens');
       cancelAnimationFrame(frame);
       frame = 0;
@@ -126,9 +170,14 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
       element.removeEventListener('click', cancelDuplicate, true);
       observer.disconnect();
       hide();
+      if (surface) detach(surface);
       for (const [key, fn] of Object.entries(events)) element.removeEventListener(key, fn);
     };
   }, [full]);
+  useLayoutEffect(() => {
+    const appearance = dark ? 'dark' : 'light';
+    if (scene && scene.appearance !== appearance) scene.configure({ appearance });
+  }, [dark, full]);
   return (
     <Tag ref={root} className={className + ' liquid glass'} {...props}>
       {children}

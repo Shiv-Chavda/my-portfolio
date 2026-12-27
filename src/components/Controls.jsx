@@ -1,4 +1,5 @@
 import LiquidGlass from './LiquidGlass';
+import { Github } from './Marks';
 import Instrument from './Instrument';
 import { useEffect, useState } from 'react';
 import {
@@ -6,12 +7,10 @@ import {
   Sun,
   Volume2,
   VolumeX,
-  Drum,
   House,
   Layers,
   UserRound,
   Mail,
-  SquareTerminal,
   Wrench,
   BriefcaseBusiness,
 } from 'lucide-react';
@@ -50,7 +49,7 @@ export function Bar() {
             data-mute
             onClick={toggleSound}
             aria-label={prefs.sfx ? 'Mute effects' : 'Enable effects'}
-            title="Sound effects"
+            title="Sound and music"
           >
             {prefs.sfx ? <Volume2 /> : <VolumeX />}
           </button>
@@ -67,21 +66,6 @@ export function Bar() {
   );
 }
 
-export function Player({ open }) {
-  return (
-    <div className="player">
-      <button className="drum-launch" onClick={() => open('Steel drum')} aria-label="Play steel drum">
-        <Drum />
-        <span>Steel drum</span>
-        <i aria-hidden="true">
-          {[9, 18, 13, 21, 12, 7].map((h) => (
-            <i key={h} style={{ height: h }} />
-          ))}
-        </i>
-      </button>
-    </div>
-  );
-}
 export function DrumPanel() {
   const { prefs, update } = useFx();
   return (
@@ -103,9 +87,10 @@ const links = [
   ['experience', 'Experience', BriefcaseBusiness],
 
   ['skills', 'Toolkit', Wrench],
+  ['github', 'GitHub', Github],
   ['contact', 'Contact', Mail],
 ];
-export function Dock({ open }) {
+export function Dock() {
   const [active, set] = useState('top');
   useEffect(() => {
     const sections = links.map(([id]) => document.getElementById(id));
@@ -135,10 +120,6 @@ export function Dock({ open }) {
             <span>{label}</span>
           </a>
         ))}
-        <button onClick={() => open('Terminal')} aria-label="Terminal">
-          <SquareTerminal />
-          <span>Terminal /</span>
-        </button>
       </LiquidGlass>
     </>
   );

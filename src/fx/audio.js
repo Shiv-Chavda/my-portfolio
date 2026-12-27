@@ -75,7 +75,7 @@ export function volumes(music, effects) {
 }
 // A short fundamental with a softer, inharmonic overtone for each steel tongue.
 export function strike(midi, volume, preview = false) {
-  if (!unlock()) return;
+  if (preview ? ctx?.state !== 'running' : !unlock()) return;
   const t = ctx.currentTime;
   const f = hz(midi);
   const bus = preview ? fx : output;

@@ -213,29 +213,6 @@ select {
   scroll-behavior: auto;
 }
 
-.console {
-  font: 14px var(--mono);
-}
-.console form {
-  position: relative;
-}
-.console form span {
-  position: absolute;
-  left: 14px;
-  top: 14px;
-  color: var(--aqua);
-}
-.prompt {
-  padding-left: 34px;
-  font-size: 16px;
-  background: #070811;
-  color: white;
-  margin-bottom: 18px;
-}
-.console .choice button {
-  border-color: #ffffff48;
-  font-size: 13px;
-}
 @keyframes pulse {
   to {
     transform: scaleY(0.3);

@@ -14,21 +14,18 @@ import CaseStudy from './components/CaseStudy';
 import Projects from './sections/Projects';
 import Skills from './sections/Skills';
 
-import Console from './components/Console';
-
-function Overlay({ name, close, open }) {
+function DrumDialog({ close }) {
   const ref = useRef();
   useLayoutEffect(() => {
     const d = ref.current;
     d.showModal();
-    d.querySelector('.prompt')?.focus();
     return () => d.close();
   }, []);
   return (
     <dialog
       className="modal glass"
       ref={ref}
-      aria-label={name}
+      aria-label="Steel drum"
       onCancel={close}
       onClick={(e) => {
         if (e.target === ref.current) close();
@@ -38,41 +35,28 @@ function Overlay({ name, close, open }) {
         <button className="icon-btn case-close" aria-label="Close" onClick={close}>
           <X />
         </button>
-        <h3>{name}</h3>
-        {name === 'Steel drum' ? <DrumPanel /> : <Console open={open} close={close} />}
+        <h3>Steel drum</h3>
+        <DrumPanel />
       </div>
     </dialog>
   );
 }
 export default function App() {
   const [project, setProject] = useState(null);
-  const [panel, open] = useState('');
+  const [drums, showDrums] = useState(false);
   useEffect(() => {
     const hash = location.hash.slice(1);
     if (hash) document.getElementById(hash)?.scrollIntoView({ behavior: 'instant' });
-    const keys = (e) => {
-      if (
-        document.querySelector('dialog[open]') ||
-        e.target.closest('input,textarea,select,[contenteditable]')
-      )
-        return;
-      if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
-        e.preventDefault();
-        open('Terminal');
-      }
-    };
-    window.addEventListener('keydown', keys);
-    return () => window.removeEventListener('keydown', keys);
   }, []);
   return (
     <>
       <a className="skip" href="#projects">
         Skip to work
       </a>
-      <Hero open={open} />
+      <Hero />
       <Thread />
       <div className="rail">
-        <Dock open={open} />
+        <Dock />
       </div>
 
       <EasterEggs />
@@ -92,12 +76,8 @@ export default function App() {
           Back to top <ArrowUp size={16} />
         </a>
       </footer>
-      <CaseStudy
-        project={project}
-        onClose={() => setProject(null)}
-        openMusic={() => open('Steel drum')}
-      />
-      {panel && <Overlay key={panel} name={panel} open={open} close={() => open('')} />}
+      <CaseStudy project={project} onClose={() => setProject(null)} openMusic={() => showDrums(true)} />
+      {drums && <DrumDialog close={() => showDrums(false)} />}
     </>
   );
 }

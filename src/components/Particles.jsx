@@ -4,10 +4,7 @@ import { useFx } from '../fx/fxContext';
 // Slowly drifting dots connect into strands within reach of the pointer.
 export default function Particles() {
   const ref = useRef();
-  const { full, quality, dark, time } = useFx();
-  const dusk = Math.abs(Math.sin((time * Math.PI) / 720));
-  const night = Math.max(0, Math.cos((time * Math.PI) / 720));
-  const tint = time < 720 ? '#fa9644' : '#fd4666';
+  const { full, quality, dark } = useFx();
   useEffect(() => {
     if (!full) return;
     const c = ref.current,
@@ -109,16 +106,7 @@ export default function Particles() {
     };
   }, [dark, full, quality]);
   return (
-    <div
-      className="atmosphere"
-      aria-hidden="true"
-      style={{
-        '--glow': tint,
-        '--haze': dusk * 0.24,
-        '--night': night * 0.18,
-        '--sun-x': time / 14.4 + '%',
-      }}
-    >
+    <div className="atmosphere" aria-hidden="true">
       <canvas ref={ref} />
     </div>
   );
