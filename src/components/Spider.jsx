@@ -59,7 +59,12 @@ export default function Spider({ tip }) {
       pet = root.querySelector('button'),
       line = root.querySelector('line');
     const perch = document.querySelector('.perch');
-    let homeX, homeY, rope, width, height, base;
+    let homeX, homeY, rope, width, height, base, pointer;
+    let gazeX = 0,
+      gazeY = 0,
+      followX,
+      followY,
+      hovered = false;
     let frame = 0,
       last = 0,
       x = 0,
@@ -92,37 +97,74 @@ export default function Spider({ tip }) {
       const progress = travel * travel * (3 - 2 * travel);
       const riding = progress === 1;
       const { x: tipX, y: tipY } = tip.current;
-      const size = mix(base, small ? 36 : 46, progress);
+      const size = mix(base, small ? 35 : 45, progress);
+      // Let the line stretch between frames on fast wheel and trackpad jumps.
+      const lag = full && riding && !drag ? 1 - Math.exp(-22 * dt) : 1;
+      followX = mix(followX ?? tipX, tipX, lag);
+      followY = mix(followY ?? tipY, tipY, lag);
       const anchorX = mix(homeX, tipX, progress);
       const anchorY = mix(Math.max(-10, homeY - scrollY - rope), tipY, progress);
       const active = full && !drag;
-      const sway = active ? Math.sin(t * 0.00155) * (small ? 5 : 10) * (1 - progress) : 0;
       const arch = full ? Math.sin(progress * Math.PI) * Math.min(100, homeY * 0.36) : 0;
-      const restY = mix(Math.max(50, homeY - scrollY), tipY, progress) - arch;
+      const restY = mix(Math.max(50, homeY - scrollY), tipY + (small ? 14 : 34), progress) - arch;
+      // A bounded magnetic pull keeps links clear. Once the hand reaches
+      // Pip the body waits for the grab, while the eyes continue to track.
+      const pull = (axis, origin, reach, range) =>
+        pointer ? Math.tanh((pointer[axis] - origin) / range) * reach : 0;
+      const reach = small ? 14 : clamp((width - 790) * 0.26, 29, 90);
+      const sway = Math.sin(t * 0.00155) * (small ? 4 : 8);
+      const aimX = hovered
+        ? x
+        : mix(
+            sway + pull('x', homeX, reach, width * 0.36),
+            pull('x', tipX, small ? 4 : 14, 390),
+            progress,
+          );
+      const aimY = hovered
+        ? y
+        : mix(
+            Math.cos(t * 0.003) * 2 + pull('y', restY, small ? 7 : 48, 260),
+            pull('y', restY, small ? 2 : 5, 300),
+            progress,
+          );
       if (drag) {
         x = drag.x - anchorX;
         y = drag.y - restY;
       } else if (active) {
-        vx += ((sway - x) * 62 - vx * 9) * dt;
-        vy += (((riding ? 0 : Math.cos(t * 0.003) * 2) - y) * 76 - vy * 10) * dt;
+        vx += ((aimX - x) * 113 - vx * 17) * dt;
+        vy += ((aimY - y) * 122 - vy * 17) * dt;
         x += vx * dt;
         y += vy * dt;
       } else x = y = 0;
-      const cx = clamp(anchorX + x, size * 0.47, width - size * 0.47),
-        cy = clamp(restY + y, size * 0.39, height - size * 0.45);
+      const cx = clamp(anchorX + x + (followX - tipX) * progress, size * 0.47, width - size * 0.47),
+        cy = clamp(restY + y + (followY - tipY) * progress, size * 0.39, height - size * 0.45);
       const angle = clamp(-(cx - anchorX) * 0.18 + (progress - previousTrack) * 180, -36, 36);
+      const dx = pointer ? pointer.x - cx : 0,
+        dy = pointer ? pointer.y - cy : 0;
+      const length = Math.max(58, Math.hypot(dx, dy));
+      const eyeX = (dx * 3.8) / length,
+        eyeY = (dy * 4.5) / length;
+      const look = 1 - Math.exp(-20 * dt);
+      gazeX = mix(gazeX, eyeX, look);
+      gazeY = mix(gazeY, eyeY, look);
+      pet.style.setProperty('--look-x', gazeX.toFixed(2) + 'px');
+      pet.style.setProperty('--look-y', gazeY.toFixed(2) + 'px');
       previousTrack = progress;
       pet.style.width = size + 'px';
       pet.style.transform =
         'translate3d(' + cx + 'px,' + cy + 'px,0) translate(-50%,-50%) rotate(' + angle + 'deg)';
-      root.dataset.riding = String(riding);
+      if (root.dataset.riding !== String(riding)) root.dataset.riding = String(riding);
       perch.style.opacity = String(1 - progress);
       line.setAttribute('x1', anchorX);
       line.setAttribute('y1', anchorY);
       line.setAttribute('x2', cx);
       line.setAttribute('y2', cy);
       if (travel !== target) wake();
-      if (active && (!riding || Math.abs(x) + Math.abs(y) + Math.abs(vx) + Math.abs(vy) > 0.2)) wake();
+      const settling =
+        Math.abs(aimX - x) + Math.abs(aimY - y) + Math.abs(vx) + Math.abs(vy) > 0.14 ||
+        Math.hypot(eyeX - gazeX, eyeY - gazeY) > 0.02 ||
+        Math.hypot(tipX - followX, tipY - followY) > 0.1;
+      if (active && ((!riding && !hovered) || settling)) wake();
     }
     function wake() {
       if (!frame && !document.hidden) frame = requestAnimationFrame(paint);
@@ -145,6 +187,7 @@ export default function Spider({ tip }) {
       };
       pet.setPointerCapture(e.pointerId);
       root.dataset.dragging = 'true';
+      hovered = false;
       vx = vy = 0;
       if (prefs.sfx) {
         prime();
@@ -159,14 +202,18 @@ export default function Spider({ tip }) {
         drag.moved ||= Math.hypot(drag.x - drag.ox, drag.y - drag.oy) > 9;
         wake();
       }
-      if (previousTrack === 1 && !drag) return;
       if (!full || e.pointerType === 'touch') return;
-      const rect = pet.getBoundingClientRect();
-      const dx = e.clientX - rect.left - rect.width / 2,
-        dy = e.clientY - rect.top - rect.height / 2;
-      const length = Math.max(80, Math.hypot(dx, dy));
-      pet.style.setProperty('--look-x', (dx * 3) / length + 'px');
-      pet.style.setProperty('--look-y', (dy * 4) / length + 'px');
+      pointer = { x: e.clientX, y: e.clientY };
+      wake();
+    }
+    function clear() {
+      pointer = null;
+      hovered = false;
+      wake();
+    }
+    function hover(e) {
+      hovered = !drag && e.type === 'pointerenter' && e.pointerType === 'mouse';
+      wake();
     }
     function love() {
       clearTimeout(timer);
@@ -199,6 +246,10 @@ export default function Spider({ tip }) {
       [window, 'resize', layout],
       [window, 'scroll', wake],
       [window, 'pointermove', move],
+      [window, 'blur', clear],
+      [document, 'pointerleave', clear],
+      [pet, 'pointerenter', hover],
+      [pet, 'pointerleave', hover],
       [document, 'visibilitychange', wake],
       [pet, 'pointerdown', start],
       [pet, 'lostpointercapture', release],

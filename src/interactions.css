@@ -204,14 +204,18 @@
 [data-theme='dark'] .swing[data-riding='true'] .pip {
   filter: drop-shadow(1px 1px white) drop-shadow(-1px 0 white);
 }
+/* Section anchors sit on a separate, full-height curve in the page margin. */
 .thread {
+  --gutter: max(76px, (100vw - 900px) / 2);
+  --rail: clamp(66px, var(--gutter) - 44px, 140px);
   position: fixed;
-  top: 23vh;
-  left: max(2px, calc(50% - 584px));
-  height: 51vh;
-  width: 72px;
+  width: var(--rail);
+  left: calc((var(--gutter) - var(--rail)) / 2);
+  top: 14svh;
+  height: 68svh;
   z-index: 5;
   pointer-events: none;
+  color: var(--text);
 }
 .thread > svg {
   width: 100%;
@@ -220,94 +224,113 @@
   overflow: visible;
   fill: none;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .thread .mesh {
-  stroke: var(--muted);
+  stroke: currentColor;
   stroke-width: 1;
-  opacity: 0.36;
+  opacity: 0.32;
 }
 .thread .base {
-  stroke: var(--muted);
-  stroke-width: 1.5;
-  opacity: 0.8;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  opacity: 0.71;
+}
+.thread .echo {
+  stroke: var(--aqua);
+  stroke-width: 1.25;
+  opacity: 0.48;
 }
 .thread .trace {
   stroke: var(--red);
-  stroke-width: 2.8;
-  filter: drop-shadow(1px 1px 0 #00ccdd87);
+  stroke-width: 3.3;
+  filter: drop-shadow(1.5px 1px 0 #13cfd9);
 }
 .thread a {
   position: absolute;
-  width: 32px;
-  height: 32px;
-  pointer-events: auto;
-  transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
 }
-.thread a:before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border: 1.8px solid var(--text);
-  box-shadow: 0 0 0 3px var(--bg);
-  border-radius: 25% 65% 25% 65%;
-  rotate: 45deg;
-  background: var(--bg);
-  transition: scale 0.2s;
+.knot {
+  width: 27px;
+  height: 27px;
+  overflow: visible;
+  transition: transform 0.25s cubic-bezier(0.24, 1.6, 0.4, 1);
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: var(--bg);
+  stroke-linejoin: round;
 }
-.thread a[data-passed='true']:before {
-  background: var(--red);
+.knot circle {
+  fill: var(--card);
+  stroke-width: 2.5;
 }
-.thread a:hover:before,
-.thread a:focus-visible:before {
-  scale: 1.4;
-  background: var(--yellow);
+.thread [data-passed='true'] circle {
+  fill: var(--red);
+}
+.thread [aria-current] .knot {
+  transform: scale(1.45) rotate(-12deg);
+  fill: var(--yellow);
+  color: #1a1627;
+  filter: drop-shadow(1px 2px #22d8e4);
+}
+.thread a:is(:hover, :focus-visible) .knot {
+  transform: scale(1.6) rotate(16deg);
+  fill: var(--red);
+  color: #191725;
 }
 .thread b {
-  display: none;
   position: absolute;
-  left: 105%;
+  left: 111%;
   background: var(--text);
   color: var(--bg);
-  font-size: 13px;
-  padding: 6px 10px;
-  border-radius: 5px;
+  font: 400 18px var(--title);
+  letter-spacing: 0.03em;
+  padding: 5px 12px;
+  border: 1px solid var(--bg);
+  box-shadow: 2px 3px var(--red);
+  border-radius: 3px;
+  opacity: 0;
+  transform: translateX(-6px) rotate(-5deg);
+  transition:
+    opacity 0.18s,
+    transform 0.2s;
+  pointer-events: none;
 }
 .thread a:is(:hover, :focus-visible) b {
-  display: block;
+  opacity: 1;
+  transform: rotate(-3deg);
 }
-.tracker {
-  position: absolute;
-  top: calc(100% + 28px);
-  left: 43%;
-  transform: translateX(-50%) rotate(-5deg);
-  font: 700 12px var(--mono);
-  color: var(--text);
-  padding: 4px 6px;
-  border: 1.5px solid var(--text);
-  box-shadow: 2px 2px var(--red);
-  background: var(--card);
-  border-radius: 4px;
+.thread:has(a:focus-visible),
+.thread:has(a:hover) {
+  z-index: 7;
 }
 @media (max-width: 800px) {
   .thread {
-    top: 1px;
-    left: 15px;
-    width: calc(100% - 30px);
-    height: 10px;
-    z-index: 6;
+    top: 0;
+    left: 17px;
+    width: calc(100% - 34px);
+    height: 24px;
   }
-  .thread a,
-  .tracker {
-    display: none;
+  .thread a {
+    pointer-events: none;
+    visibility: hidden;
   }
-  .thread .mesh {
-    opacity: 0.25;
+  .thread a .knot {
+    visibility: visible;
+    width: 15px;
+    height: 15px;
   }
   .thread .base,
   .thread .trace {
     stroke-width: 2;
+  }
+  .thread .echo {
+    opacity: 0.4;
   }
   .thread[data-started='false'] {
     opacity: 0;
@@ -319,8 +342,12 @@
 }
 @media (min-width: 801px) and (max-height: 520px) {
   .thread {
-    top: 10vh;
-    height: 70vh;
+    top: 9vh;
+    height: 72vh;
+  }
+  .knot {
+    width: 18px;
+    height: 18px;
   }
 }
 .liquid.dock :is(button, a) {
@@ -343,4 +370,19 @@
 }
 .liquid[data-lg-entered]:not([data-lg-fallback]) > .lens {
   display: none;
+}
+@media (max-width: 800px) {
+  .thread {
+    top: 3px;
+  }
+  .thread:before {
+    content: '';
+    position: absolute;
+    inset: -3px -17px -18px;
+    background: linear-gradient(
+      var(--bg) 17%,
+      color-mix(in srgb, var(--bg) 96%, transparent) 62%,
+      transparent
+    );
+  }
 }

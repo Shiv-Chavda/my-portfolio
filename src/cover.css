@@ -305,7 +305,6 @@
 }
 .pupil {
   transform: translate(var(--look-x, 0), var(--look-y, 0));
-  transition: transform 0.16s;
 }
 .eye {
   animation: blink 4.9s infinite;
