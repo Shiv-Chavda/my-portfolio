@@ -95,7 +95,7 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
       let i = controls.indexOf(el);
       const rect = element.getBoundingClientRect();
       if (e.type === 'pointerdown' && e.pointerType === 'touch' && element.matches('.dock') && i >= 0) {
-        swipe = { id: e.pointerId, startX: e.clientX };
+        swipe = { id: e.pointerId, startX: e.clientX, startY: e.clientY, index: i };
         el.setPointerCapture(e.pointerId);
       }
       if (swipe && swipe.id === e.pointerId && e.type === 'pointermove') {
@@ -142,32 +142,50 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
       focusout: hide,
       pointerup: (e) => {
         if (e.pointerType !== 'touch') return;
-        if (swipe?.moved && swipe.id === e.pointerId) {
+        if (swipe?.id === e.pointerId) {
+          // Some mobile browsers omit the compatibility click when a tap
+          // follows a swipe. Resolve both on release, once, at the real point.
           cancelClickUntil = performance.now() + 420;
           const rect = element.getBoundingClientRect();
           if (
+            (swipe.moved || Math.abs(e.clientY - swipe.startY) < 14) &&
             e.clientY >= rect.top - 24 &&
             e.clientY <= rect.bottom + 24 &&
             e.clientX >= rect.left &&
             e.clientX <= rect.right
-          )
-            controls[swipe.index].click();
+          ) {
+            controls[swipe.index].dispatchEvent(
+              new PointerEvent('click', {
+                pointerType: 'touch',
+                clientX: e.clientX,
+                clientY: e.clientY,
+                bubbles: true,
+                cancelable: true,
+                detail: 1,
+              }),
+            );
+          }
         }
         hide();
       },
     };
     // Ignore the browser's compatibility click on the starting icon after a swipe.
     const cancelDuplicate = (e) => {
-      if (e.detail && performance.now() < cancelClickUntil) {
+      if (
+        e.isTrusted &&
+        e.detail &&
+        element.contains(e.target) &&
+        performance.now() < cancelClickUntil
+      ) {
         e.preventDefault();
         e.stopImmediatePropagation();
         cancelClickUntil = 0;
       }
     };
-    element.addEventListener('click', cancelDuplicate, true);
+    window.addEventListener('click', cancelDuplicate, true);
     for (const [key, fn] of Object.entries(events)) element.addEventListener(key, fn);
     return () => {
-      element.removeEventListener('click', cancelDuplicate, true);
+      window.removeEventListener('click', cancelDuplicate, true);
       observer.disconnect();
       hide();
       if (surface) detach(surface);

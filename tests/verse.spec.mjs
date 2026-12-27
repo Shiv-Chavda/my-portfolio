@@ -15,42 +15,35 @@ test.beforeEach(async ({ page }) => {
       ],
     }),
   );
+  await page.route('**/www.sonypictures.com/**', (route) => route.abort());
   // Never send a real message from the browser tests.
   await page.route('**/formspree.io/**', (route) => route.fulfill({ json: { ok: true } }));
   await page.goto('/');
   await expect(page.locator('h1')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 });
-test('scene time, live clock, manual override and saved preferences', async ({ page }) => {
-  const slider = page.locator('.horizon input');
-  await slider.press('Home');
+test('the live IST clock is independent of the saved palette', async ({ page }) => {
   await expect(page.locator('.clock')).toHaveText(/\d\d:\d\d:\d\d IST/);
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  for (let i = 0; i < 5; i++) await slider.press('PageUp');
-  await expect(slider).toHaveAttribute('aria-valuetext', '12:00');
+  await expect(page.locator('.hero input,.sky-dial,.drum-launch')).toHaveCount(0);
+  await expect(button(page, 'Play steel drum')).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await button(page, 'Dark mode').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('.web-wave')).toHaveCount(0);
   await page.reload();
-  await expect(slider).toHaveValue('1320');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await button(page, 'Sync with India time').first().click();
-  await expect(button(page, 'Sync with India time').first()).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'Light mode').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
-test('keyboard terminal and opt-in effects', async ({ page }) => {
-  await button(page, 'Enable effects').click();
-  await expect(button(page, 'Mute effects')).toBeVisible();
-  await button(page, 'Play steel drum').click();
-  await expect(page.locator('.notes button')).toHaveCount(8);
-  await page.keyboard.press('Escape');
+test('audio starts enabled, saves mute, and the old terminal shortcuts are gone', async ({ page }) => {
+  await button(page, 'Mute effects').click();
+  await expect(button(page, 'Enable effects')).toBeVisible();
+  await page.reload();
+  await expect(button(page, 'Enable effects')).toBeVisible();
   await page.keyboard.press('Control+k');
-  const input = page.getByLabel('Command');
-  await input.fill('dr');
-  await input.press('Tab');
-  await expect(input).toHaveValue('drum');
-  await input.press('Enter');
-  await expect(page.locator('.modal')).toContainText('Steel drum');
-  await page.keyboard.press('Escape');
+  await page.keyboard.press('/');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByLabel('Command')).toHaveCount(0);
   await page.keyboard.type('santoryu');
   await expect(page.locator('.secret')).toBeVisible();
 });
@@ -91,14 +84,10 @@ test('dock stays clear of buttons and controls', async ({ page }) => {
     const { scrollWidth, overlaps } = await page.evaluate(() => {
       const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
       const dock = rect('.dock');
-      const overlaps = ['.horizon .player', '.horizon .time-panel', '.intro .actions'].filter(
-        (selector) => {
-          const r = rect(selector);
-          return (
-            r.bottom > dock.top && r.top < dock.bottom && r.right > dock.left && r.left < dock.right
-          );
-        },
-      );
+      const overlaps = ['.intro h1', '.intro .actions', '.role'].filter((selector) => {
+        const r = rect(selector);
+        return r.bottom > dock.top && r.top < dock.bottom && r.right > dock.left && r.left < dock.right;
+      });
       return { scrollWidth: document.documentElement.scrollWidth, overlaps };
     });
     expect(scrollWidth).toBe(width);
@@ -131,18 +120,30 @@ test('Groove opens a playable eight-note instrument', async ({ page }) => {
   await expect(page.locator('.notes button')).toHaveCount(8);
   await page.locator('.notes button').first().click();
   await page.keyboard.press('8');
-  await button(page, 'Close').hover(); // Playing a pad must leave interaction sounds muted.
+  await button(page, 'Close').hover();
   expect(await page.evaluate(() => window.tones.length)).toBe(6);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
-test('terminal focuses immediately and shortcuts do not hijack form input', async ({ page }) => {
+test('the title card is skippable and bypassed for return visits, hash links and reduced motion', async ({
+  page,
+}) => {
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('verse-cover'))).toBe('seen');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.opening')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.opening')).toHaveCount(0);
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto('/?link=1#contact');
+  await expect(page.locator('.opening')).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.keyboard.press('/');
-  await expect(page.getByLabel('Command')).toBeFocused();
-  await page.keyboard.type('contact');
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#contact$/);
+  await page.goto('/');
+  await expect(page.locator('.opening')).toHaveCount(0);
+  await expect(page.locator('html')).toHaveAttribute('data-fx', 'lite');
+});
+test('keyboard shortcuts do not hijack form input', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('.dock [href="#contact"]').click();
   await page.getByLabel('Your message').focus();
   await page.keyboard.type('notes / santoryu');
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -224,19 +225,23 @@ test('reading thread follows section jumps, changing document height and the end
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const tracker = page.locator('.tracker span');
-  await expect(tracker).toHaveText('0%');
+  const thread = page.locator('.thread');
+  const progress = () => thread.evaluate((el) => Number(el.style.getPropertyValue('--progress')));
+  await expect(thread).not.toContainText('%');
+  await expect(thread.locator('.knot')).toHaveCount(7);
+  await expect(thread.locator('[aria-current]')).toHaveAttribute('href', '#top');
+  await expect.poll(progress).toBe(0);
   await page.getByRole('link', { name: 'Jump to Work' }).click();
   await expect(page).toHaveURL(/#projects$/);
   await expect(page.locator('.thread')).toHaveAttribute('data-started', 'true');
-  const start = Number.parseInt(await tracker.textContent());
+  const start = await progress();
   expect(start).toBeGreaterThan(0);
   await button(page, 'List view').click();
   // At some widths both layouts round to the same percentage. Compare
   // the thread to the actual scroll distance, then expand a closed job.
   const error = () =>
     page.locator('.thread').evaluate((nav) => {
-      const measured = (100 * scrollY) / (document.documentElement.scrollHeight - innerHeight);
+      const measured = scrollY / (document.documentElement.scrollHeight - innerHeight);
       return Math.abs(measured - parseFloat(nav.style.getPropertyValue('--progress')));
     });
   await expect.poll(error).toBeLessThan(0.001);
@@ -246,14 +251,15 @@ test('reading thread follows section jumps, changing document height and the end
     .evaluate((job) => {
       job.open = true;
     });
-  await expect.poll(async () => Number.parseInt(await tracker.textContent())).toBeLessThan(start);
+  await expect.poll(progress).toBeLessThan(start);
   await expect.poll(error).toBeLessThan(0.001);
   await page.getByRole('link', { name: 'Jump to Contact' }).click();
   await expect(page.locator('.repo').first()).toBeVisible();
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-  await expect(tracker).toHaveText('100%');
+  await expect.poll(progress).toBe(1);
+  await expect(thread.locator('[aria-current]')).toHaveAttribute('href', '#contact');
   await page.getByRole('link', { name: 'Jump to Home' }).click();
-  await expect(tracker).toHaveText('0%');
+  await expect.poll(progress).toBe(0);
 });
 
 test('profile flip, timeline, tool groups and language filters are operable', async ({ page }) => {
@@ -270,7 +276,7 @@ test('profile flip, timeline, tool groups and language filters are operable', as
   await page.locator('.clear-filter').click();
   await expect(button(page, 'Dart 100%')).toHaveAttribute('aria-pressed', 'false');
 });
-test('the glass lens follows hover and a sky drag restores the scene after a palette jump', async ({
+test('the GPU glass and fallback lens follow hover, keyboard focus and palette changes', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -281,18 +287,29 @@ test('the glass lens follows hover and a sky drag restores the scene after a pal
   await expect
     .poll(() => work.evaluate((el) => parseFloat(el.style.getPropertyValue('--zoom'))))
     .toBeGreaterThan(1.23);
-  const lens = dock.locator('.lens');
-  const start = await lens.boundingBox();
+  await expect(dock).toHaveAttribute('data-lg-surface', '');
+  await expect
+    .poll(() =>
+      dock.evaluate(
+        (el) =>
+          el.hasAttribute('data-lg-fallback') || Boolean(el.querySelector('canvas[data-lg-canvas]')),
+      ),
+    )
+    .toBe(true);
+  const travel = () =>
+    dock.locator('.lens').evaluate((el) => parseFloat(el.style.transform.split('(')[1]));
+  const start = await travel();
   await dock.getByRole('link', { name: 'Experience' }).hover();
-  await expect.poll(async () => (await lens.boundingBox()).x).toBeGreaterThan(start.x + 65);
+  await expect.poll(travel).toBeGreaterThan(start + 65);
   await page.mouse.move(30, 40);
   await expect(dock).not.toHaveAttribute('data-lens', '');
   await button(page, 'Dark mode').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.setViewportSize({ width: 375, height: 667 });
-  const dial = page.locator('.sky-art');
-  expect((await dial.boundingBox()).height).toBeGreaterThan(32);
-  await dial.click();
+  await expect(page.locator('.web-wave')).toHaveCount(0);
+  await work.focus();
+  await expect(dock).toHaveAttribute('data-lens', '');
+  await button(page, 'Light mode').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
@@ -308,7 +325,7 @@ test('Pip crosses the viewport and rejoins the web after scrolling', async ({ pa
   await expect(page.locator('.swing')).toHaveAttribute('data-riding', 'true');
   await expect.poll(async () => (await spider.boundingBox()).x).toBeLessThan(215);
   await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
-  await expect(page.locator('.tracker span')).toHaveText('100%');
+  await expect(page.locator('.thread [aria-current]')).toHaveAttribute('href', '#contact');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(async () => (await spider.boundingBox()).y).toBeLessThan(30);
 });
@@ -355,7 +372,10 @@ test('steel project tones and sampled foley respect the sound switch', async ({ 
   const projects = page.locator('.project');
   await projects.first().hover();
   expect(await page.evaluate(() => window.notesPlayed)).toEqual([]);
-  await button(page, 'Enable effects').click();
+  await page.locator('.hello').click();
+  await expect.poll(() => page.evaluate(() => window.samplesPlayed.length)).toBeGreaterThan(0);
+  await page.locator('h1 [data-pad]').first().hover();
+  await expect.poll(() => page.evaluate(() => window.notesPlayed.length)).toBe(3);
   await page.waitForFunction(
     () => performance.getEntriesByType('resource').filter((r) => r.name.includes('/sfx/')).length === 4,
   );
@@ -388,16 +408,26 @@ test('comic bursts are transient and respect motion preferences', async ({ page 
   await page.locator('.hello').click();
   expect(await page.evaluate(() => window.bursts)).toEqual(['POW!', 'BAM!']);
   await expect(page.locator('.ink-pop')).toHaveCount(0);
+  for (let i = 0; i < 4; i++) await page.locator('.hello').click();
+  expect(await page.evaluate(() => new Set(window.bursts).size)).toBe(6);
+  await expect(page.locator('.ink-pop')).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('html')).toHaveAttribute('data-fx', 'lite');
   await page.locator('.hello').click();
-  expect(await page.evaluate(() => window.bursts)).toHaveLength(2);
+  expect(await page.evaluate(() => window.bursts)).toHaveLength(6);
 });
 
 test.describe('phone gestures', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   test('sliding the glass lens selects the destination and a tap still works', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => {
+      window.taps = [];
+      document.addEventListener('click', (e) => {
+        const link = e.target.closest('.dock a');
+        if (link) window.taps.push(link.hash);
+      });
+    });
     const touch = await page.context().newCDPSession(page);
     const dock = page.locator('.dock');
     const first = await dock.locator('a').first().boundingBox();
@@ -413,5 +443,25 @@ test.describe('phone gestures', () => {
     await expect(page).toHaveURL(/#experience$/);
     await dock.locator('a[href="#projects"]').tap();
     await expect(page).toHaveURL(/#projects$/);
+    await dock.locator('a[href="#about"]').tap();
+    await expect(page).toHaveURL(/#about$/);
+    expect(await page.evaluate(() => window.taps)).toEqual(['#experience', '#projects', '#about']);
   });
+});
+
+test('Pip follows pointer movement at rest and still looks around on the web', async ({ page }) => {
+  const pip = page.locator('.swing button');
+  await expect(page.locator('.swing')).toHaveAttribute('data-riding', 'false');
+  const home = await pip.boundingBox();
+  await page.mouse.move(200, 180);
+  await expect.poll(async () => (await pip.boundingBox()).x).toBeLessThan(home.x - 28);
+  await page.mouse.move(1290, 565);
+  await expect.poll(async () => (await pip.boundingBox()).x).toBeGreaterThan(home.x + 16);
+  await page.evaluate(() => scrollTo({ top: 1200, behavior: 'instant' }));
+  await expect(page.locator('.swing')).toHaveAttribute('data-riding', 'true');
+  const look = () => pip.evaluate((el) => parseFloat(el.style.getPropertyValue('--look-y')));
+  await page.mouse.move(160, 0);
+  await expect.poll(look).toBeLessThan(-1);
+  await page.mouse.move(160, 800);
+  await expect.poll(look).toBeGreaterThan(1);
 });

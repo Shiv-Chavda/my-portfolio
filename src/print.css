@@ -1,5 +1,6 @@
 /* The sky is printed to the edge, while the type stays inside the trim. */
 .hero {
+  overflow: clip;
   isolation: isolate;
   position: relative;
   min-height: clamp(695px, 82svh, 840px);
