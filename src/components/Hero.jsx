@@ -55,6 +55,13 @@ function Roles() {
     </div>
   );
 }
+function Lettering({ word, offset = 0 }) {
+  return Array.from(word, (letter, i) => (
+    <b key={i} data-pad={(offset + i) % 8}>
+      {letter}
+    </b>
+  ));
+}
 export default function Hero() {
   return (
     <header id="top" className="hero">
@@ -77,8 +84,11 @@ export default function Hero() {
               <path d="M2 8Q36 -1 63 27L49 25M63 27L61 14" />
             </svg>
           </div>
-          <h1>
-            Shiv <span>Chavda</span>
+          <h1 aria-label="Shiv Chavda">
+            <Lettering word="Shiv" />{' '}
+            <span>
+              <Lettering word="Chavda" offset={4} />
+            </span>
             <svg viewBox="0 0 60 56" aria-hidden="true">
               <path d="M8 32L17 6L22 9L12 32ZM17 39L47 17L50 22L20 42ZM22 48L52 44L51 50L22 51Z" />
             </svg>

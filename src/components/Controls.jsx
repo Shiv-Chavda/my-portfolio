@@ -55,7 +55,7 @@ export function Bar() {
           </button>
           <button
             data-swing
-            onClick={() => theme(dark ? 'light' : 'dark')}
+            onClick={(e) => theme(dark ? 'light' : 'dark', e.currentTarget)}
             aria-label={dark ? 'Light mode' : 'Dark mode'}
           >
             {dark ? <Sun /> : <Moon />}

@@ -1,3 +1,4 @@
+import Opening from './components/Opening';
 import Burst from './components/Burst';
 import Thread from './components/Thread';
 
@@ -53,6 +54,7 @@ export default function App() {
       <a className="skip" href="#projects">
         Skip to work
       </a>
+      <Opening />
       <Hero />
       <Thread />
       <div className="rail">

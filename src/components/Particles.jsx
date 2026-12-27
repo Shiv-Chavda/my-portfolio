@@ -1,3 +1,4 @@
+import Skyline from './Skyline';
 import { useEffect, useRef } from 'react';
 import { useFx } from '../fx/fxContext';
 
@@ -107,6 +108,7 @@ export default function Particles() {
   }, [dark, full, quality]);
   return (
     <div className="atmosphere" aria-hidden="true">
+      <Skyline />
       <canvas ref={ref} />
     </div>
   );

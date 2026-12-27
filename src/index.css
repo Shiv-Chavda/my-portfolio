@@ -1,6 +1,7 @@
 @import './cover.css';
 @import './portfolio.css';
 @import './interactions.css';
+@import './print.css';
 
 :root {
   --bg: #121319;
@@ -455,12 +456,6 @@ dialog {
 }
 .notes {
   margin-bottom: 3px;
-}
-.prompt {
-  width: 100%;
-  border: 1px solid var(--edge);
-  border-radius: 8px;
-  padding: 12px 12px 12px 34px;
 }
 @media (max-width: 800px) {
   .wrap {

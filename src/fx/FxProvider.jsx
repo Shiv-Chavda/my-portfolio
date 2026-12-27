@@ -1,3 +1,4 @@
+import { changeInk } from './ink';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { tongues } from './pads';
@@ -142,31 +143,10 @@ export default function FxProvider({ children }) {
       document.removeEventListener('visibilitychange', resume);
     };
   }, [prefs.sfx]);
-  function theme(value) {
-    const root = document.documentElement;
+  function theme(value, button) {
     const change = () => update({ theme: value });
     if (!full) return change();
-    root.dataset.rift = value;
-    if (!document.startViewTransition) {
-      change();
-      root.animate(
-        [{ transform: 'translateX(-3px)' }, { transform: 'translateX(2px)' }, { transform: 'none' }],
-        { duration: 180 },
-      );
-      return;
-    }
-    const turn = document.startViewTransition(() => flushSync(change));
-    turn.finished.then(() => {
-      if (root.dataset.fx !== 'full' || scrollY > 100) return;
-      document.querySelector('.intro h1')?.animate(
-        [
-          { filter: 'drop-shadow(-5px 0 #ff2f53) drop-shadow(4px 1px #15d6db)', translate: '2px 0' },
-          { filter: 'drop-shadow(2px 1px #ff2f53) drop-shadow(-2px 0 #15d6db)', translate: '-2px 0' },
-          { filter: 'none', translate: '0 0' },
-        ],
-        { duration: 190, easing: 'steps(5)' },
-      );
-    });
+    changeInk(button, () => flushSync(change));
   }
   function toggleSound() {
     if (!prefs.sfx && unlock()) {
