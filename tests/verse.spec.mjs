@@ -532,9 +532,11 @@ test('the lo-fi loop can be paused independently, stays paused on reload and res
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('.hello').click();
+  const phones = page.locator('.pip .phones');
   const pause = button(page, 'Pause music'),
     play = button(page, 'Play music');
   await expect(pause).toBeVisible();
+  await expect(phones).toBeVisible();
   await expect
     .poll(() =>
       page.evaluate(
@@ -546,14 +548,18 @@ test('the lo-fi loop can be paused independently, stays paused on reload and res
     .toBe(1);
   await pause.click();
   await expect(play).toBeVisible();
+  await expect(phones).toBeHidden();
   await expect(button(page, 'Mute sound')).toBeVisible();
   await page.reload();
   await page.locator('.hello').click();
   await expect(play).toBeVisible();
+  await expect(phones).toBeHidden();
   await play.click();
   await expect(pause).toBeVisible();
+  await expect(phones).toBeVisible();
   await button(page, 'Mute sound').click();
   await expect(play).toBeVisible();
+  await expect(phones).toBeHidden();
 });
 
 test('the header makes availability actionable, ticks the seconds and links to the contact form', async ({
@@ -656,4 +662,33 @@ test.describe('Touch calendar', () => {
     await expect(page.locator('.gh-readout')).toContainText('2 Jan 2026');
     await expect(page.locator('.ink-pop')).toHaveCount(0);
   });
+});
+
+test('Pip naps while idle and waves on activity without moving the tether', async ({ page }) => {
+  await page.clock.install();
+  await page.reload();
+  await page.keyboard.press('Escape');
+  const pip = page.locator('.swing');
+  await expect(pip).toHaveAttribute('data-riding', 'false');
+  await page.mouse.move(190, 180);
+  const tether = await pip.locator('line').boundingBox();
+  await page.clock.fastForward(14000);
+  await page.mouse.move(225, 180);
+  await page.clock.fastForward(9000);
+  await expect(pip.locator('.dozing')).toBeHidden();
+  await page.clock.fastForward(11000);
+  await expect(pip.locator('.dozing')).toBeVisible();
+  await expect(pip.locator('.eye').first()).toBeHidden();
+  await page.keyboard.press('Shift');
+  await expect(pip).toHaveAttribute('data-waking', 'true');
+  await expect(pip.locator('.dozing')).toBeHidden();
+  expect(await pip.locator('line').boundingBox()).toEqual(tether);
+  await page.clock.fastForward(20000);
+  await expect(pip.locator('.dozing')).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }));
+  await expect(pip.locator('.dozing')).toBeHidden();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('html')).toHaveAttribute('data-fx', 'lite');
+  await page.clock.fastForward(20000);
+  await expect(pip.locator('.dozing')).toBeHidden();
 });

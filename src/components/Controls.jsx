@@ -110,6 +110,10 @@ function MusicControl() {
     return startMusic(setPlaying);
   }, [enabled]);
   const live = enabled && playing;
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-music', live);
+    return () => document.documentElement.removeAttribute('data-music');
+  }, [live]);
   const action = live ? 'Pause music' : 'Play music';
   function toggle() {
     if (live) {

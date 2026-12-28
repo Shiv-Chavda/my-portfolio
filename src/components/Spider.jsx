@@ -2,6 +2,49 @@ import { useLayoutEffect, useRef } from 'react';
 import { prime, sound } from '../fx/audio';
 import { useFx } from '../fx/fxContext';
 
+function Headphones() {
+  return (
+    <g className="phones" stroke="#13131c" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M28 51C28 -8 112 -8 112 51" strokeWidth="12" />
+      <path d="M28 51C28 -8 112 -8 112 51" stroke="#ffb532" strokeWidth="6" />
+      <path d="M34 24Q46 5 72 6" stroke="#fff2aa" strokeWidth="2.5" />
+      {[false, true].map((mirror) => (
+        <g key={String(mirror)} transform={mirror ? 'translate(140 0) scale(-1 1)' : undefined}>
+          <g transform="rotate(-8 29 55)">
+            <rect x="25" y="37" width="13" height="34" rx="6" strokeWidth="4" fill="#262740" />
+            <rect x="18" y="40" width="14" height="27" rx="6" strokeWidth="3.5" fill="#39d9ed" />
+            <path d="M22 51V47Q22 44 26 44" stroke="white" strokeWidth="2.7" />
+            <path d="M23 61H27" strokeWidth="2.6" />
+          </g>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function Dozing() {
+  return (
+    <g className="dozing" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M44 55Q54 65 64 55M76 55Q86 65 96 55" stroke="#fffaf0" strokeWidth="4.5" />
+      <ellipse
+        className="snore"
+        cx="70"
+        cy="74"
+        rx="3.5"
+        ry="4.5"
+        fill="#f5909b"
+        stroke="#161624"
+        strokeWidth="1.5"
+      />
+      <g className="sleep-letters" stroke="var(--text)" strokeWidth="3.6">
+        <path d="M115 14l9 -2 -7 11 9 -2" />
+        <path d="M128 0l12 -3 -9 15 12 -3" />
+        <path d="M141 -18l15 -3 -12 19 16 -3" />
+      </g>
+    </g>
+  );
+}
+
 // The same tiny companion hangs from the header and rides the reading indicator.
 function Pip() {
   return (
@@ -49,11 +92,29 @@ function Pip() {
           <ellipse cx={k * 9} cy="18" rx="5.2" ry="2.7" fill="#fa6679" />
         </g>
       ))}
+      <Headphones />
+      <g
+        className="tunes"
+        fill="var(--text)"
+        stroke="var(--text)"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      >
+        <path d="M119 15V2l9 3v4l-6-2v10c0 6-11 7-11 2 0-3 4-5 8-4Z" />
+        <path d="M14 23V12l8-3v4l-5 2v10c0 5-10 6-10 1 0-3 4-4 7-3Z" />
+      </g>
+      <Dozing />
       <g className="shades" stroke="#11121b" fill="#171326" strokeWidth="3" strokeLinejoin="round">
         <path d="M36 41H104L100 61Q88 73 76 61L72 48H68L64 61Q52 73 40 61Z" stroke="#ffbf53" />
         <path stroke="#a7edf5" d="M44 54L53 45M48 59L61 46M79 54L88 45M84 59L96 46" />
       </g>
-      <path stroke="#fff8f4" d="M66 73q4 5 8 0" strokeWidth="2.6" strokeLinecap="round" />
+      <path
+        className="smile"
+        stroke="#fff8f4"
+        d="M66 73q4 5 8 0"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -61,11 +122,54 @@ function Pip() {
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const mix = (from, to, t) => from + (to - from) * t;
 
+// Schedule one idle check at a time, even during a stream of pointer events.
+const napAfter = 18000;
+function watchForNaps(root) {
+  let timer, wave, lastInput;
+  function doze() {
+    timer = null;
+    if (document.hidden) return;
+    const remaining = lastInput + napAfter - performance.now();
+    if (remaining > 0 || root.hasAttribute('data-dragging')) {
+      timer = setTimeout(doze, remaining > 0 ? remaining : napAfter);
+    } else {
+      root.dataset.asleep = 'true';
+    }
+  }
+  function activity() {
+    if (document.hidden) return;
+    lastInput = performance.now();
+    if (timer == null) {
+      if (root.dataset.asleep) {
+        delete root.dataset.asleep;
+        root.dataset.waking = 'true';
+        wave = setTimeout(() => delete root.dataset.waking, 800);
+      }
+      timer = setTimeout(doze, napAfter);
+    }
+  }
+  const events = ['pointermove', 'pointerdown', 'pointerup', 'scroll', 'keydown', 'focus'];
+  events.forEach((name) => window.addEventListener(name, activity, { passive: true }));
+  document.addEventListener('visibilitychange', activity);
+  activity();
+  return () => {
+    events.forEach((name) => window.removeEventListener(name, activity));
+    document.removeEventListener('visibilitychange', activity);
+    clearTimeout(timer);
+    clearTimeout(wave);
+    delete root.dataset.asleep;
+    delete root.dataset.waking;
+  };
+}
+
 // One fixed spider travels from the introduction to the moving end of the web.
 // The tether and the body are painted in viewport coordinates in the same frame.
 export default function Spider({ tip }) {
   const ref = useRef();
   const { full, prefs } = useFx();
+  useLayoutEffect(() => {
+    if (full) return watchForNaps(ref.current);
+  }, [full]);
   useLayoutEffect(() => {
     const root = ref.current,
       pet = root.querySelector('button'),

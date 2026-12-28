@@ -390,6 +390,75 @@
     transform: scaleY(0.06);
   }
 }
+/* Headphones follow playback, including pauses when a tab is hidden. */
+.phones,
+.tunes,
+.dozing,
+.swing[data-asleep] .eye,
+.swing[data-asleep] .smile {
+  display: none;
+}
+[data-music] .phones {
+  display: block;
+  transform-origin: 70px 55px;
+  animation: pop-on 0.28s cubic-bezier(0.24, 1.5, 0.4, 1);
+}
+[data-music][data-fx='full']
+  .swing[data-riding='false']:not([data-asleep], [data-dragging], [data-happy])
+  .tunes {
+  display: block;
+}
+.tunes path {
+  animation: pip-note 3.4s ease-out infinite both;
+}
+.tunes path + path {
+  animation-delay: -1.7s;
+}
+@keyframes pip-note {
+  0% {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  11% {
+    opacity: 1;
+  }
+  36%,
+  100% {
+    opacity: 0;
+    transform: translate(7px, -17px);
+  }
+}
+.swing[data-asleep] .dozing {
+  display: block;
+}
+.snore {
+  transform-origin: 70px 74px;
+  animation: snore 2.8s ease-in-out infinite;
+}
+@keyframes snore {
+  50% {
+    transform: scale(0.7, 0.5);
+  }
+}
+.sleep-letters {
+  animation: pip-doze 2.8s ease-in-out infinite;
+}
+@keyframes pip-doze {
+  50% {
+    opacity: 0.55;
+    transform: translateY(-7px);
+  }
+}
+.swing[data-waking] .paw {
+  animation: wave-paw 0.76s ease-in-out;
+}
+@media (max-width: 800px) {
+  .swing[data-riding='true'] .sleep-letters {
+    transform-origin: 115px 14px;
+    translate: 0 35px;
+  }
+}
+
 .nudge {
   font: 16px var(--hand);
   position: absolute;
