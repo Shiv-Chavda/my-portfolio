@@ -326,8 +326,13 @@ footer {
 .snapshot {
   display: grid;
   align-content: center;
-  font: 16px/2.1 var(--hand);
+  font: 15px/2.15 var(--hand);
   background: repeating-linear-gradient(#fffdf7 0 31px, #d9e4f0 32px 33px);
+}
+.snapshot b {
+  color: #c41534;
+  font-weight: 400;
+  transform: rotate(-5deg);
 }
 .cover span:last-child {
   display: block;

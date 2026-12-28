@@ -130,8 +130,8 @@ export default function Hero() {
           </h1>
           <Roles />
           <p>
-            I build mobile apps with <b>Flutter</b> and the services behind them with <b>Node.js</b> and{' '}
-            <b>Python</b>. Based in Gujarat, India.
+            I build <b>web and mobile apps</b> and the <b>backend systems</b> that power them, with a
+            focus on performance and accessibility.
           </p>
           <div className="actions">
             <a href="#contact" className="btn btn-hot">

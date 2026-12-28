@@ -1,4 +1,4 @@
-# SHIV//VERSE
+# Shiv
 
 Shiv Chavda’s engineering portfolio, built with React and Vite. The introduction combines playable lettering, a vector skyline and a draggable spider. The work index opens six short, code-linked case studies.
 
@@ -20,7 +20,7 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright builds and serves the production bundle on port 4173. To use an existing Chromium binary, set `CHROMIUM_PATH`. Tests intercept GitHub, Sony Pictures and Formspree requests. They exercise the role rotation, spider, scroll tracker, project dialogs, keyboard controls, palette changes, audio controls and contact states. They also check seven viewport sizes and run automated accessibility scans in both palettes.
+Playwright builds and serves the production bundle on port 4173. To use an existing Chromium binary, set `CHROMIUM_PATH`. Tests intercept GitHub and Formspree requests. They exercise the role rotation, spider, scroll tracker, project dialogs, keyboard controls, palette changes, audio controls and contact states. They also check seven viewport sizes and run automated accessibility scans in both palettes.
 
 ## Interaction guide
 
@@ -34,7 +34,7 @@ Playwright builds and serves the production bundle on port 4173. To use an exist
 
 ## Media
 
-The landing scene is drawn with CSS, SVG and canvas. The static film reference in About links to the [Sony Pictures film page](https://www.sonypictures.com/movies/spidermanintothespiderverse). If the remote poster cannot load, its credit and link remain available.
+The landing scene is drawn with CSS, SVG and canvas.
 
 Interaction samples live in `public/sfx`. The project does not bundle a film soundtrack. To enable a single supplied recording cleared for website playback, set `VITE_SOUNDTRACK_URL` to its public path before building. The player attempts autoplay, retries after input if blocked, pauses when the tab is hidden and respects the saved mute preference. Leave the variable unset to use only effects and the playable notes. Vite exposes this setting to visitors, so keep credentials out of the URL.
 

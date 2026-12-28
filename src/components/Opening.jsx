@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useFx } from '../fx/fxContext';
 
-const key = 'verse-cover';
+const key = 'shiv-cover';
 function firstPage() {
   if (location.hash || scrollY > 10) return false;
   try {
@@ -33,9 +33,7 @@ export default function Opening() {
   return (
     <div className="opening" aria-hidden="true" data-lg-ignore="">
       <div className="edition">
-        <i />
-        SHIV<b>//</b>VERSE
-        <i />
+        Shiv<b>.</b>
       </div>
     </div>
   );

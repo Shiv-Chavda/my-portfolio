@@ -25,13 +25,26 @@ const clockFormat = new Intl.DateTimeFormat('en-GB', {
 function Clock() {
   const [date, set] = useState(() => new Date());
   useEffect(() => {
-    const id = setInterval(() => set(new Date()), 1000);
-    return () => clearInterval(id);
+    let id;
+    function tick() {
+      const now = new Date();
+      set(now);
+      id = setTimeout(tick, 1000 - now.getMilliseconds());
+    }
+    tick();
+    return () => clearTimeout(id);
   }, []);
+  const time = clockFormat.format(date);
   return (
-    <time className="clock" title="India Standard Time">
-      <i />
-      {clockFormat.format(date)} <span>IST</span>
+    <time className="clock" title="India Standard Time" dateTime={time}>
+      <strong>
+        {Array.from(time, (char, i) => (
+          <em key={i}>
+            <b key={char}>{char}</b>
+          </em>
+        ))}
+      </strong>{' '}
+      <span>IST</span>
     </time>
   );
 }
@@ -39,9 +52,15 @@ export function Bar() {
   const { dark, prefs, toggleSound, theme } = useFx();
   return (
     <div className="bar">
-      <a href="#top" className="brand" aria-label="Shiv Verse home">
-        SHIV<b>//</b>VERSE
-      </a>
+      <div className="identity">
+        <a href="#top" className="brand" aria-label="Shiv home">
+          Shiv<b>.</b>
+        </a>
+        <a href="#contact" className="available">
+          <i />
+          Open to work
+        </a>
+      </div>
       <div className="utilities">
         <Clock />
         <LiquidGlass className="tools">

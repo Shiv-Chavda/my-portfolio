@@ -1,4 +1,3 @@
-import { ArrowUpRight, Film } from 'lucide-react';
 import { useState } from 'react';
 
 import Heading from '../components/Heading';
@@ -6,7 +5,6 @@ import { about } from '../data/content';
 import { useFx } from '../fx/fxContext';
 
 export default function About() {
-  const [posterMissing, setPosterMissing] = useState(false);
   const [flip, setFlip] = useState(false);
   const { full } = useFx();
   const tilt = (e) => {
@@ -33,13 +31,15 @@ export default function About() {
           >
             {flip ? (
               <span className="snapshot">
-                Shiv Chavda
+                Say hi in Gujarati,
                 <br />
-                Computer Science
+                Hindi or English.
                 <br />
-                IIIT Vadodara
+                Send me a song
                 <br />
-                Class of 2026
+                you love!
+                <br />
+                <b>— Shiv ♬</b>
               </span>
             ) : (
               <img
@@ -59,32 +59,6 @@ export default function About() {
           {about.map((p) => (
             <p key={p}>{p}</p>
           ))}
-          <a
-            className="film-stub"
-            href="https://www.sonypictures.com/movies/spidermanintothespiderverse"
-            target="_blank"
-            rel="noreferrer"
-          >
-            {posterMissing ? (
-              <Film aria-hidden="true" />
-            ) : (
-              <img
-                width="52"
-                height="78"
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                src="https://www.sonypictures.com/sites/default/files/styles/max_860x460/public/title-key-art/spidermanintothespiderverse_onesheet_1400x2100_2026.jpg?itok=C7PWnY6k"
-                alt="Spider-Man film poster"
-                onError={() => setPosterMissing(true)}
-              />
-            )}
-            <span>
-              <small>Design inspiration</small>
-              <strong>Spider-Man: Into the Spider-Verse</strong>
-              <small>© Sony Pictures</small>
-            </span>
-            <ArrowUpRight size={18} aria-hidden="true" />
-          </a>
         </div>
       </div>
     </section>

@@ -237,146 +237,49 @@
 .nudge svg {
   filter: drop-shadow(0 1px var(--bg));
 }
-.film-stub {
-  display: flex;
-  width: fit-content;
-  align-items: center;
-  min-height: 90px;
-  gap: 14px;
-  padding: 6px 14px 6px 8px;
-  background: var(--card);
-  border: 1px solid var(--edge);
-  border-radius: 8px;
-  color: var(--text);
-}
-.film-stub img {
-  flex: none;
-  object-fit: contain;
-}
-.film-stub span {
-  display: grid;
-  gap: 3px;
-  font-size: 15px;
-}
-.film-stub small {
-  color: var(--muted);
-  font: 12px/1.35 var(--mono);
-}
-.film-stub > svg:last-child {
-  box-sizing: content-box;
-  padding: 18px 0 18px 12px;
-  border-left: 2px dashed var(--edge);
-  flex: none;
-}
-.film-stub:hover strong {
-  text-decoration: underline;
-  text-decoration-color: var(--red);
-  text-underline-offset: 3px;
-}
-@media (max-width: 440px) {
-  .film-stub {
-    gap: 9px;
-  }
-  .film-stub span {
-    font-size: 14px;
-  }
-}
-/* Opening title card. No scroll lock, focus trap or artificial loading. */
+/* A single signature before the page turns. */
 .opening {
   position: fixed;
   inset: 0;
   z-index: 200;
   pointer-events: none;
+  overflow: hidden;
   display: grid;
   place-items: center;
-  isolation: isolate;
-  overflow: hidden;
   background:
-    radial-gradient(#14132463 1.33px, transparent 1.6px) center/6px 6px,
-    repeating-conic-gradient(
-      from 12deg,
-      #17162600 0deg 3deg,
-      #190e2375 3.02deg 3.4deg,
-      transparent 3.43deg 8deg,
-      #1d142635 8.02deg 10deg,
-      transparent 10deg 15deg
-    ),
-    radial-gradient(ellipse at center, #ff7854 4%, #fa2747 50%, #9b194b);
-  animation: turn-page 0.46s 0.61s cubic-bezier(0.73, 0.02, 0.3, 0.99) both;
-}
-.opening:before,
-.opening:after {
-  content: '';
-  position: absolute;
-  inset: -50%;
-  z-index: -1;
-  transform: rotate(-12deg);
-  background: #131421;
-  border: 8px solid #fff9e7;
-  box-shadow: 0 0 0 10px #171524;
-  top: 80%;
-}
-.opening:after {
-  top: -50%;
-  bottom: 80%;
+    radial-gradient(var(--grid) 0.9px, transparent 1px) center/17px 17px,
+    var(--bg);
+  animation: turn-page 0.48s 0.56s cubic-bezier(0.73, 0.02, 0.3, 0.99) both;
 }
 .edition {
   position: relative;
-  font: clamp(55px, 14vw, 144px)/0.98 var(--title);
-  color: #fffbea;
-  -webkit-text-stroke: 0.09em #141421;
-  paint-order: stroke fill;
-  text-shadow:
-    0.035em 0.055em #141421,
-    0.061em 0.076em #31dae8;
-  animation: print-title 0.64s cubic-bezier(0.22, 0.8, 0.21, 1) both;
+  font: 700 clamp(48px, 7.4vw, 88px)/1 var(--space);
+  letter-spacing: -0.075em;
+  animation: print-title 0.5s cubic-bezier(0.22, 0.8, 0.21, 1) both;
 }
 .edition b {
-  color: #ffcf47;
-  margin: 0 0.1em;
-  font-weight: 400;
+  color: var(--red);
 }
-.edition i {
+.edition:after {
+  content: '';
   position: absolute;
-  top: -0.16em;
-  left: 100%;
-  width: 0.38em;
-  height: 0.4em;
-  transform: rotate(15deg);
-  background: #ffda36;
-  clip-path: polygon(
-    0 70%,
-    25% 0,
-    35% 5%,
-    6% 74%,
-    100% 22%,
-    100% 40%,
-    10% 80%,
-    100% 80%,
-    100% 95%,
-    0 100%
-  );
+  left: 4%;
+  right: 5%;
+  bottom: -0.08em;
+  background: var(--red);
+  height: 3px;
+  transform-origin: left;
+  animation: signature-line 0.4s 0.12s both cubic-bezier(0.3, 0, 0.2, 1);
 }
-.edition i:last-child {
-  left: auto;
-  right: 100%;
-  top: 68%;
-  transform: rotate(202deg);
+@keyframes signature-line {
+  from {
+    transform: scaleX(0);
+  }
 }
 @keyframes print-title {
   from {
-    transform: rotate(-19deg) scale(0.45);
+    transform: translateY(0.25em);
     opacity: 0;
-  }
-  46% {
-    transform: rotate(-6deg) scale(1.08);
-    opacity: 1;
-  }
-  65% {
-    transform: rotate(-7deg) scale(0.98);
-  }
-  to {
-    transform: rotate(-7deg) scale(1);
   }
 }
 @keyframes turn-page {

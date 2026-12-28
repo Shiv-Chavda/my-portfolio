@@ -15,7 +15,6 @@ test.beforeEach(async ({ page }) => {
       ],
     }),
   );
-  await page.route('**/www.sonypictures.com/**', (route) => route.abort());
   // Never send a real message from the browser tests.
   await page.route('**/formspree.io/**', (route) => route.fulfill({ json: { ok: true } }));
   await page.goto('/');
@@ -128,7 +127,7 @@ test('Groove opens a playable eight-note instrument', async ({ page }) => {
 test('the title card is skippable and bypassed for return visits, hash links and reduced motion', async ({
   page,
 }) => {
-  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('verse-cover'))).toBe('seen');
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('shiv-cover'))).toBe('seen');
   await page.keyboard.press('Escape');
   await expect(page.locator('.opening')).toHaveCount(0);
   await page.reload();
@@ -265,7 +264,7 @@ test('reading thread follows section jumps, changing document height and the end
 test('profile flip, timeline, tool groups and language filters are operable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await button(page, 'Swap portrait').click();
-  await expect(page.locator('.snapshot')).toContainText('Class of 2026');
+  await expect(page.locator('.snapshot')).toContainText('Say hi in Gujarati');
   await page.locator('summary').nth(1).click();
   await expect(page.locator('details').nth(1).locator('.points')).toBeVisible();
   await button(page, 'Databases').click();
