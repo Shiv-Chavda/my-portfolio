@@ -1,6 +1,7 @@
 import Particles from './components/Particles';
 import Opening from './components/Opening';
 import Burst from './components/Burst';
+import WebCursor from './components/WebCursor';
 import Thread from './components/Thread';
 
 import EasterEggs from './components/EasterEggs';
@@ -64,6 +65,7 @@ export default function App() {
       </div>
 
       <EasterEggs />
+      <WebCursor />
       <Burst />
       <main>
         <Projects onProject={setProject} />

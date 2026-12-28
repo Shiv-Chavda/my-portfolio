@@ -692,3 +692,58 @@ test('Pip naps while idle and waves on activity without moving the tether', asyn
   await page.clock.fastForward(20000);
   await expect(pip.locator('.dozing')).toBeHidden();
 });
+
+test('the web cursor attaches once, retracts and preserves native interaction', async ({ page }) => {
+  await page.keyboard.press('Escape');
+  const silk = page.locator('.cursor-silk');
+  const pointer = page.locator('.intro .btn-hot');
+  await expect(page.locator('body')).toHaveCSS('cursor', /ink-pointer\.svg/);
+  await expect(pointer).toHaveCSS('cursor', /web-pointer\.svg/);
+  await expect(silk).toHaveCSS('pointer-events', 'none');
+  const start = await pointer.boundingBox();
+  await page.mouse.move(start.x + 15, start.y + 8);
+  const thread = silk.locator('g g');
+  await expect.poll(() => thread.evaluate((el) => el.getAnimations().length)).toBe(1);
+  const getPosition = () => silk.locator('g').first().getAttribute('transform');
+  const previous = await getPosition();
+  await page.mouse.move(start.x + 32, start.y + 21);
+  await expect.poll(getPosition).not.toBe(previous);
+  await expect(thread).toHaveCSS('opacity', '0');
+  await expect(page.locator('.swing button')).toHaveCSS('cursor', 'grab');
+  await expect(page.locator('#contact textarea')).toHaveCSS('cursor', 'auto');
+  await page.locator('.project').first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(silk).toBeHidden();
+  await expect(pointer).toHaveCSS('cursor', 'pointer');
+  await page.emulateMedia({ forcedColors: 'none', reducedMotion: 'reduce' });
+  await expect(silk).toHaveCount(0);
+  await expect(pointer).toHaveCSS('cursor', 'pointer');
+});
+
+test.describe('Touch input', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test('touch omits the desktop web and leaves all ten letters playable', async ({ page }) => {
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.cursor-silk')).toBeHidden();
+    await expect(page.locator('body')).not.toHaveCSS('cursor', /ink-pointer/);
+    await page.evaluate(() => {
+      window.tappedKeys = [];
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        if (!this.loop && this.buffer.duration > 3)
+          window.tappedKeys.push(Math.round(12 * Math.log2(this.playbackRate.value)));
+        return start.apply(this, args);
+      };
+    });
+    const keys = page.locator('.signature [data-key]');
+    for (let i = 0; i < 10; i++) {
+      await keys.nth(i).tap();
+      await expect.poll(() => page.evaluate(() => window.tappedKeys.length)).toBe(i + 1);
+    }
+    expect(await page.evaluate(() => window.tappedKeys)).toEqual([
+      19, 21, 24, 26, 28, 31, 33, 19, 21, 24,
+    ]);
+  });
+});

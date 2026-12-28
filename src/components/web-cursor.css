@@ -1,0 +1,33 @@
+.cursor-silk {
+  display: none;
+  pointer-events: none;
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  z-index: 80;
+  fill: none;
+  stroke-linecap: round;
+}
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  [data-fx='full'] body {
+    cursor:
+      url('/ink-pointer.svg') 3 3,
+      auto;
+  }
+  [data-fx='full'] :is(a[href], button:enabled, summary, .signature [data-key]):not(.swing *) {
+    cursor:
+      url('/web-pointer.svg') 3 3,
+      pointer;
+  }
+  [data-fx='full'] :is(input, textarea, select, [contenteditable]) {
+    cursor: auto;
+  }
+  .cursor-silk {
+    display: block;
+  }
+  .cursor-silk path {
+    vector-effect: non-scaling-stroke;
+  }
+}
