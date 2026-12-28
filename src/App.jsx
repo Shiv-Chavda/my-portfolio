@@ -1,4 +1,4 @@
-import PageSky from './components/PageSky';
+import Particles from './components/Particles';
 import Opening from './components/Opening';
 import Burst from './components/Burst';
 import Thread from './components/Thread';
@@ -55,7 +55,7 @@ export default function App() {
       <a className="skip" href="#projects">
         Skip to work
       </a>
-      <PageSky />
+      <Particles />
       <Opening />
       <Hero />
       <Thread />

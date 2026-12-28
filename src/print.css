@@ -1,9 +1,15 @@
-/* The sky is printed to the edge, while the type stays inside the trim. */
+/* One stationary sheet of paper from the intro to the footer. */
+#root {
+  isolation: isolate;
+}
 .hero {
   overflow: clip;
   isolation: isolate;
   position: relative;
-  min-height: clamp(695px, 82svh, 840px);
+  min-height: clamp(665px, 100svh, 980px);
+}
+.atmosphere,
+.hero {
   --hue: #ff385b;
   --haze: #ffc59f66;
   --paper: #fff1cf;
@@ -16,7 +22,7 @@
   --lit: #ff603e;
   --disc: linear-gradient(143deg, #ffcb57 12%, #ff6651 68%, #ff275b);
 }
-[data-theme='dark'] .hero {
+[data-theme='dark'] :is(.atmosphere, .hero) {
   --hue: #7b70ff;
   --haze: #79208c80;
   --paper: #181835;
@@ -30,15 +36,21 @@
   --disc: linear-gradient(150deg, #fffbdc, #98deff 60%, #7769ff);
 }
 .atmosphere {
-  position: absolute;
+  position: fixed;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
   z-index: -1;
   background:
     radial-gradient(var(--grid) 0.92px, transparent 1px) center/18px 18px,
-    radial-gradient(ellipse 48% 86% at 90% 92%, var(--haze), transparent),
-    linear-gradient(125deg, transparent 41%, var(--paper));
+    radial-gradient(ellipse 37% 72% at 102% 84%, var(--haze), transparent),
+    radial-gradient(
+      ellipse 22% 65% at -7% 32%,
+      color-mix(in srgb, var(--aqua) 11%, transparent),
+      transparent
+    ),
+    linear-gradient(125deg, transparent 52%, color-mix(in srgb, var(--paper) 55%, transparent)),
+    var(--bg);
 }
 .atmosphere:before,
 .atmosphere:after {
@@ -55,12 +67,12 @@
     var(--hue) 9.07deg 10deg,
     transparent 10.04deg 19deg
   );
-  opacity: 0.12;
+  opacity: 0.065;
   mask-image: linear-gradient(105deg, transparent 65%, black);
 }
 .atmosphere:after {
   background: radial-gradient(var(--hue) 1.3px, transparent 1.55px) center/6px 6px;
-  opacity: 0.32;
+  opacity: 0.21;
   mask-image:
     radial-gradient(ellipse 30% 53% at 100% 9%, black, transparent),
     radial-gradient(ellipse 20% 43% at -5% 63%, black, transparent);
@@ -74,7 +86,8 @@
 }
 .city {
   width: 100%;
-  height: min(23vw, 42%);
+  height: min(21vw, 35%);
+  opacity: 0.105;
   position: absolute;
   bottom: 0;
   left: 0;
@@ -84,10 +97,12 @@
   width: clamp(200px, 22vw, 312px);
   position: absolute;
   left: calc(50% + min(315px, (100% - 152px) * 0.35));
-  top: 43%;
+  top: clamp(281px, calc(254px + 7svh), 353px);
   transform: translate(-50%, -50%) rotate(-7deg);
   aspect-ratio: 1;
   color: var(--text);
+  pointer-events: none;
+  z-index: -1;
 }
 .sun-print i {
   display: block;
@@ -162,19 +177,19 @@
 }
 @media (min-width: 801px) {
   .intro {
-    padding-top: clamp(78px, 10svh, 117px);
+    padding-top: clamp(78px, 13svh, 142px);
   }
 }
 @media (max-width: 980px) {
   .sun-print {
     left: 80%;
-    top: 39%;
+    top: 287px;
     width: 23vw;
   }
 }
 @media (max-width: 800px) {
   .hero {
-    min-height: 610px;
+    min-height: clamp(610px, 94svh, 825px);
   }
   .city {
     width: 130%;
@@ -183,16 +198,17 @@
   }
   .sun-print {
     left: 79%;
-    top: 38%;
+    top: 245px;
     width: 21vw;
   }
 }
 @media (max-width: 600px) {
   .hero {
-    min-height: 0;
+    min-height: min(97svh, 835px);
   }
   .intro {
-    padding-bottom: clamp(137px, 35vw, 210px);
+    padding-top: clamp(77px, 12svh, 103px);
+    padding-bottom: clamp(76px, 20vw, 120px);
   }
   .city {
     width: 180%;
@@ -324,135 +340,17 @@
     ),
     radial-gradient(var(--pop) 1.5px, transparent 1.65px) center/7px 7px;
 }
-/* Continue the halftone paper and skyline past the first spread. */
-#root {
-  isolation: isolate;
-}
-.hero {
-  background-color: var(--bg);
-}
-.page-sky {
-  --cool: #33d8e5;
-  --warm: #ff5561;
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-  background:
-    radial-gradient(var(--grid) 0.92px, transparent 1px) center/19px 19px,
-    radial-gradient(
-      ellipse 29% 64% at -6% 5%,
-      color-mix(in srgb, var(--cool) 15%, transparent),
-      transparent
-    ),
-    radial-gradient(
-      ellipse 32% 83% at 105% 61%,
-      color-mix(in srgb, var(--warm) 14%, transparent),
-      transparent
-    );
-}
-[data-theme='dark'] .page-sky {
-  --cool: #639fff;
-  --warm: #b14cfc;
-}
-.page-sky:before,
-.page-sky:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(currentColor 1.35px, transparent 1.55px) 0 0/6px 6px;
-  opacity: 0.24;
-}
-.page-sky:before {
-  color: var(--warm);
-  mask-image: radial-gradient(ellipse 21% 65% at 106% 75%, black, transparent);
-}
-.page-sky:after {
-  color: var(--cool);
-  mask-image: radial-gradient(ellipse 19% 61% at -4% 22%, black, transparent);
-}
-.flecks {
-  position: absolute;
-  inset: 0 0 -210px;
-  opacity: 0.64;
-}
-.flecks i {
-  position: absolute;
-  width: 13px;
-  aspect-ratio: 1;
-  background: var(--warm);
-  clip-path: polygon(50% 0, 60% 37%, 100% 50%, 62% 62%, 50% 100%, 39% 63%, 0 50%, 38% 39%);
-  animation: shimmer 4.3s ease-in-out infinite alternate;
-}
-.flecks i:nth-child(3n) {
-  width: 20px;
-  background: var(--cool);
-}
-.flecks i:nth-child(4n) {
-  width: 8px;
-  background: var(--text);
-}
-.flecks i:nth-child(5n) {
-  width: 17px;
-  background: var(--yellow);
-}
-@keyframes shimmer {
-  from {
-    transform: translateY(0) scale(0.64);
-    opacity: 0.3;
-  }
-  to {
-    transform: translateY(-14px) scale(1) rotate(32deg);
-    opacity: 1;
+
+@media (max-width: 600px) and (max-height: 635px) {
+  .intro {
+    padding-top: 65px;
   }
 }
-.airmail {
-  position: absolute;
-  top: 0;
-  right: 1%;
-  width: min(330px, calc((100vw - 920px) / 2));
-  height: 100%;
-}
-.glider {
-  filter: drop-shadow(2px 3px var(--shadow));
-}
-.rooftops {
-  position: absolute;
-  bottom: -5px;
-  width: 100%;
-  height: clamp(85px, 18vh, 190px);
-  opacity: 0.105;
-  color: var(--aqua);
-  mask-image: linear-gradient(to right, black, transparent 30%, transparent 69%, black);
-}
-@media (max-width: 1200px) {
-  .airmail {
-    width: 130px;
-    right: -28px;
-  }
-  .flecks {
-    mask-image: linear-gradient(90deg, black, transparent 10%, transparent 87%, black);
+@media (max-width: 600px) {
+  .city {
+    height: min(40vw, 23svh);
   }
 }
-@media (max-width: 989px) {
-  .airmail {
-    display: none;
-  }
-  .page-sky {
-    background-size:
-      16px 16px,
-      auto,
-      auto;
-  }
-  .flecks {
-    opacity: 0.52;
-    mask-image: linear-gradient(90deg, black, transparent 17%, transparent 82%, black);
-  }
-  .rooftops {
-    width: 220%;
-    left: -60%;
-    mask-image: none;
-    opacity: 0.05;
-  }
+#projects {
+  border-top: 0;
 }

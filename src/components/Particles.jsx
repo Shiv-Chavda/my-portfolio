@@ -6,6 +6,31 @@ import { useFx } from '../fx/fxContext';
 export default function Particles() {
   const ref = useRef();
   const { full, dark } = useFx();
+  // The skyline is one fixed drawing for the entire document. Let its ink
+  // recede as text moves over it without ever swapping the underlying paper.
+  useEffect(() => {
+    if (!full) return;
+    const city = ref.current.parentElement.querySelector('.city');
+    let frame = 0;
+    function shade() {
+      frame = 0;
+      const ratio = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.48)));
+      const opacity = String(0.89 - 0.78 * ratio * ratio * (3 - 2 * ratio));
+      if (city.style.opacity !== opacity) city.style.opacity = opacity;
+    }
+    function request() {
+      if (!frame) frame = requestAnimationFrame(shade);
+    }
+    shade();
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', request);
+      window.removeEventListener('resize', request);
+      city.style.removeProperty('opacity');
+    };
+  }, [full]);
   useEffect(() => {
     if (!full) return;
     const c = ref.current,
@@ -55,7 +80,7 @@ export default function Particles() {
         const near = Math.max(0, 1 - d / 160);
         const left = x + (x - px) * near * 0.5,
           top = y + (y - py) * near * 0.5;
-        ctx.globalAlpha = 0.18 + near * 0.65;
+        ctx.globalAlpha = 0.12 + near * 0.58;
         ctx.fillStyle = near > 0.3 ? '#f23f50' : ink;
         ctx.beginPath();
         ctx.arc(left, top, dot.r + near, 0, Math.PI * 2);
@@ -75,9 +100,9 @@ export default function Particles() {
       if (!frame && visible && !document.hidden) frame = requestAnimationFrame(draw);
     }
     function move(e) {
-      if (visible) {
+      if (visible && e.pointerType !== 'touch') {
         px = e.clientX;
-        py = e.clientY + scrollY;
+        py = e.clientY;
       }
     }
     function clear() {
@@ -104,7 +129,7 @@ export default function Particles() {
     };
   }, [dark, full]);
   return (
-    <div className="atmosphere" aria-hidden="true">
+    <div className="atmosphere" aria-hidden="true" data-lg-ignore="">
       <Skyline />
       <canvas ref={ref} />
     </div>

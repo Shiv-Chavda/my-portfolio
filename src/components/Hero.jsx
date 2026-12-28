@@ -5,7 +5,7 @@ import { profile } from '../data/content';
 import { Bar } from './Controls';
 import { Github, Linkedin } from './Marks';
 
-import Particles from './Particles';
+import { SunPrint } from './Skyline';
 import { useFx } from '../fx/fxContext';
 const roles = ['Software Developer', 'Full Stack Developer', 'Flutter Developer', 'Backend Developer'];
 function Roles() {
@@ -102,7 +102,7 @@ function Signature() {
 export default function Hero() {
   return (
     <header id="top" className="hero">
-      <Particles />
+      <SunPrint />
       <div className="wrap">
         <Bar />
         <div className="intro">

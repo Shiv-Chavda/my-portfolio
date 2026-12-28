@@ -533,13 +533,19 @@ test('the header makes availability actionable, ticks the seconds and links to t
   await expect(page.locator('#contact form')).toBeInViewport();
 });
 
-test('the paper plane follows the page and the three illustrated chapters work by keyboard', async ({
+test('the same background stays fixed across every section and illustrated chapters work by keyboard', async ({
   page,
 }) => {
-  const glider = page.locator('.glider');
-  const first = await glider.getAttribute('transform');
-  await page.locator('#experience').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
-  await expect(glider).not.toHaveAttribute('transform', first);
+  const paper = page.locator('.atmosphere');
+  await expect(paper).toHaveCount(1);
+  await expect(paper).toHaveCSS('position', 'fixed');
+  await expect(page.locator('.hero')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const city = page.locator('.city');
+  const origin = await city.boundingBox();
+  for (const id of ['projects', 'about', 'github', 'contact', 'experience']) {
+    await page.locator('#' + id).evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+    expect(await city.boundingBox()).toEqual(origin);
+  }
   await expect(page.locator('.story-art')).toHaveCount(3);
   const school = page.locator('details').last();
   await school.locator('summary').press('Enter');
