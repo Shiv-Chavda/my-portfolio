@@ -512,3 +512,45 @@ test('the lo-fi loop can be paused independently, stays paused on reload and res
   await button(page, 'Mute sound').click();
   await expect(play).toBeVisible();
 });
+
+test('the header makes availability actionable, ticks the seconds and links to the contact form', async ({
+  page,
+}) => {
+  const clock = page.locator('.clock');
+  await expect(page.locator('.brand')).toHaveText('Shiv.');
+  await expect(page.locator('.about-text')).toContainText(
+    'Away from the keyboard, I’m usually playing music and watching a movie or catching up on One Piece.',
+  );
+  await expect(page.locator('.about-text a')).toHaveCount(0);
+  const stamp = await clock.getAttribute('datetime');
+  const digit = clock.locator('em').last().locator('b');
+  await expect(digit).toHaveCSS('animation-name', 'tick');
+  await expect(clock).not.toHaveAttribute('datetime', stamp);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(digit).toHaveCSS('animation-name', 'none');
+  await page.getByRole('link', { name: 'Open to work' }).click();
+  await expect(page).toHaveURL(/#contact$/);
+  await expect(page.locator('#contact form')).toBeInViewport();
+});
+
+test('the paper plane follows the page and the three illustrated chapters work by keyboard', async ({
+  page,
+}) => {
+  const glider = page.locator('.glider');
+  const first = await glider.getAttribute('transform');
+  await page.locator('#experience').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+  await expect(glider).not.toHaveAttribute('transform', first);
+  await expect(page.locator('.story-art')).toHaveCount(3);
+  const school = page.locator('details').last();
+  await school.locator('summary').press('Enter');
+  await expect(school.locator('.points')).toBeVisible();
+  await school.locator('summary').press('Space');
+  await expect(school.locator('.points')).toBeHidden();
+  for (const width of [320, 390, 768, 901, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 780 });
+    const overflow = await page
+      .locator('.job summary')
+      .evaluateAll((rows) => rows.some((el) => el.scrollWidth > el.clientWidth + 1));
+    expect(overflow, 'summary width at ' + width).toBe(false);
+  }
+});

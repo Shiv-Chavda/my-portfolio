@@ -324,3 +324,135 @@
     ),
     radial-gradient(var(--pop) 1.5px, transparent 1.65px) center/7px 7px;
 }
+/* Continue the halftone paper and skyline past the first spread. */
+#root {
+  isolation: isolate;
+}
+.hero {
+  background-color: var(--bg);
+}
+.page-sky {
+  --cool: #33d8e5;
+  --warm: #ff5561;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(var(--grid) 0.92px, transparent 1px) center/19px 19px,
+    radial-gradient(
+      ellipse 29% 64% at -6% 5%,
+      color-mix(in srgb, var(--cool) 15%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 32% 83% at 105% 61%,
+      color-mix(in srgb, var(--warm) 14%, transparent),
+      transparent
+    );
+}
+[data-theme='dark'] .page-sky {
+  --cool: #639fff;
+  --warm: #b14cfc;
+}
+.page-sky:before,
+.page-sky:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(currentColor 1.35px, transparent 1.55px) 0 0/6px 6px;
+  opacity: 0.24;
+}
+.page-sky:before {
+  color: var(--warm);
+  mask-image: radial-gradient(ellipse 21% 65% at 106% 75%, black, transparent);
+}
+.page-sky:after {
+  color: var(--cool);
+  mask-image: radial-gradient(ellipse 19% 61% at -4% 22%, black, transparent);
+}
+.flecks {
+  position: absolute;
+  inset: 0 0 -210px;
+  opacity: 0.64;
+}
+.flecks i {
+  position: absolute;
+  width: 13px;
+  aspect-ratio: 1;
+  background: var(--warm);
+  clip-path: polygon(50% 0, 60% 37%, 100% 50%, 62% 62%, 50% 100%, 39% 63%, 0 50%, 38% 39%);
+  animation: shimmer 4.3s ease-in-out infinite alternate;
+}
+.flecks i:nth-child(3n) {
+  width: 20px;
+  background: var(--cool);
+}
+.flecks i:nth-child(4n) {
+  width: 8px;
+  background: var(--text);
+}
+.flecks i:nth-child(5n) {
+  width: 17px;
+  background: var(--yellow);
+}
+@keyframes shimmer {
+  from {
+    transform: translateY(0) scale(0.64);
+    opacity: 0.3;
+  }
+  to {
+    transform: translateY(-14px) scale(1) rotate(32deg);
+    opacity: 1;
+  }
+}
+.airmail {
+  position: absolute;
+  top: 0;
+  right: 1%;
+  width: min(330px, calc((100vw - 920px) / 2));
+  height: 100%;
+}
+.glider {
+  filter: drop-shadow(2px 3px var(--shadow));
+}
+.rooftops {
+  position: absolute;
+  bottom: -5px;
+  width: 100%;
+  height: clamp(85px, 18vh, 190px);
+  opacity: 0.105;
+  color: var(--aqua);
+  mask-image: linear-gradient(to right, black, transparent 30%, transparent 69%, black);
+}
+@media (max-width: 1200px) {
+  .airmail {
+    width: 130px;
+    right: -28px;
+  }
+  .flecks {
+    mask-image: linear-gradient(90deg, black, transparent 10%, transparent 87%, black);
+  }
+}
+@media (max-width: 989px) {
+  .airmail {
+    display: none;
+  }
+  .page-sky {
+    background-size:
+      16px 16px,
+      auto,
+      auto;
+  }
+  .flecks {
+    opacity: 0.52;
+    mask-image: linear-gradient(90deg, black, transparent 17%, transparent 82%, black);
+  }
+  .rooftops {
+    width: 220%;
+    left: -60%;
+    mask-image: none;
+    opacity: 0.05;
+  }
+}

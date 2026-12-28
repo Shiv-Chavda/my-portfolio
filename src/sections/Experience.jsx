@@ -1,4 +1,5 @@
 import Heading from '../components/Heading';
+import StoryArt from '../components/StoryArt';
 import { experience } from '../data/content';
 
 export default function Experience() {
@@ -7,12 +8,16 @@ export default function Experience() {
       <Heading>Experience &amp; education</Heading>
       <ol className="timeline">
         {experience.map((item, i) => (
-          <li key={item.org}>
-            <details className="panel job" open={i === 0}>
+          <li key={item.org} data-scene={item.scene}>
+            <details className="job" open={i === 0}>
               <summary>
-                <p className="period">{item.period}</p>
-                <h3>{item.org}</h3>
-                <p className="org">{item.title}</p>
+                <span className="story-frame">
+                  <StoryArt scene={item.scene} />
+                </span>
+                <span className="period">{item.period}</span>
+                <strong>{item.org}</strong>
+                <span className="org">{item.title}</span>
+                <span className="fold" aria-hidden="true" />
               </summary>
               <ul className="points">
                 {item.points.map((p) => (

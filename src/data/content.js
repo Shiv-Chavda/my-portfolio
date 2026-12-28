@@ -20,6 +20,7 @@ export const experience = [
   {
     title: 'Flutter Developer Intern',
     org: 'Debound',
+    scene: 'infra',
     period: 'Dec 2025 – Apr 2026',
     points: [
       'Built finance, bill verification and project closure screens for Rodic Infra Management, a platform for infrastructure teams.',
@@ -29,6 +30,7 @@ export const experience = [
   {
     title: 'Flutter Developer Intern',
     org: 'Etycia Global',
+    scene: 'mobile',
     period: 'May – Jul 2025',
     points: [
       'Worked in a team of four on Urban Streets, a community app, and Singles Unplugged, a dating app.',
@@ -38,6 +40,7 @@ export const experience = [
   {
     title: 'B.Tech, Computer Science and Engineering',
     org: 'IIIT Vadodara',
+    scene: 'school',
     period: 'Dec 2022 – May 2026',
     points: [
       'Studied algorithms, operating systems, networking and databases at the Indian Institute of Information Technology Vadodara.',
