@@ -315,13 +315,23 @@ footer {
   height: 22px;
   rotate: 4deg;
 }
-.cover img,
+.portrait,
 .snapshot {
   width: 100%;
   height: auto;
   aspect-ratio: 1/1.13;
+}
+.portrait {
+  display: block;
+  overflow: hidden;
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  object-position: 50% 23%;
+  object-position: 50% 54%;
+  transform: scale(1.7);
+  transform-origin: 63% top;
 }
 .snapshot {
   display: grid;

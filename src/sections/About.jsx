@@ -41,15 +41,17 @@ export default function About() {
                 <b>— Shiv ♬</b>
               </span>
             ) : (
-              <img
-                src="/shiv-900.webp"
-                srcSet="/shiv-480.webp 480w, /shiv-900.webp 900w"
-                sizes="220px"
-                width="900"
-                height="1349"
-                loading="lazy"
-                alt="Shiv Chavda laughing, wearing a mustard kurta and holding a decorated red pot"
-              />
+              <span className="portrait">
+                <img
+                  src="/shiv-900.webp"
+                  srcSet="/shiv-480.webp 480w, /shiv-900.webp 900w"
+                  sizes="(max-width: 610px) 284px, (max-width: 800px) 250px, 310px"
+                  width="900"
+                  height="1350"
+                  loading="lazy"
+                  alt="Shiv Chavda smiling in a pink turban and a patterned formal jacket"
+                />
+              </span>
             )}
             <span>{flip ? 'Show photo' : 'Flip photo'} ↻</span>
           </button>
