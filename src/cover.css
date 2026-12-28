@@ -602,7 +602,7 @@
   }
   .dock a,
   .dock button {
-    width: min(11.6vw, 43px);
+    width: min(calc((100vw - 48px) / 8), 43px);
     height: min(11.6vw, 43px);
   }
   .dock a:first-of-type span {
@@ -671,5 +671,34 @@
   }
   .perch {
     height: 42px;
+  }
+}
+
+.dock .track {
+  margin-left: 8px;
+}
+.track:before {
+  content: '';
+  height: 44%;
+  border-left: 1px solid var(--edge);
+  position: absolute;
+  left: -5px;
+}
+.track span {
+  right: 0;
+}
+.track line {
+  transform-origin: center;
+  animation: meter 0.68s ease-in-out infinite alternate;
+}
+.track line:nth-child(even) {
+  animation-duration: 0.49s;
+}
+@keyframes meter {
+  from {
+    transform: scaleY(0.42);
+  }
+  to {
+    transform: scaleY(1.12);
   }
 }

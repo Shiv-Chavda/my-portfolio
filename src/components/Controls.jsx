@@ -1,8 +1,10 @@
 import LiquidGlass from './LiquidGlass';
 import { Github } from './Marks';
+import { startMusic, unlock } from '../fx/audio';
 import Instrument from './Instrument';
 import { useEffect, useState } from 'react';
 import {
+  Music2,
   Moon,
   Sun,
   Volume2,
@@ -99,6 +101,52 @@ export function DrumPanel() {
   );
 }
 
+function MusicControl() {
+  const { prefs, update } = useFx();
+  const enabled = prefs.sfx && prefs.ambient;
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!enabled) return;
+    return startMusic(setPlaying);
+  }, [enabled]);
+  const live = enabled && playing;
+  const action = live ? 'Pause music' : 'Play music';
+  function toggle() {
+    if (live) {
+      setPlaying(false);
+      update({ ambient: false });
+    } else {
+      if (unlock()) update({ sfx: true, ambient: true });
+    }
+  }
+  return (
+    <button data-track className="track" onClick={toggle} aria-label={action}>
+      {live ? (
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        >
+          {[6, 13, 18, 10, 5].map((h, i) => (
+            <line
+              key={i}
+              x1={4 + i * 4}
+              x2={4 + i * 4}
+              y1={12 - h / 2}
+              y2={12 + h / 2}
+              style={{ animationDelay: -i * 0.26 + 's' }}
+            />
+          ))}
+        </svg>
+      ) : (
+        <Music2 />
+      )}
+      <span>{action} · After Hours</span>
+    </button>
+  );
+}
 const links = [
   ['top', 'Home', House],
   ['projects', 'Projects', Layers],
@@ -139,6 +187,7 @@ export function Dock() {
             <span>{label}</span>
           </a>
         ))}
+        <MusicControl />
       </LiquidGlass>
     </>
   );

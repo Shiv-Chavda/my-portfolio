@@ -3,9 +3,9 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { tongues } from './pads';
 import { FxContext } from './fxContext';
-import { prime, sound, strike, unlock, volumes } from './audio';
+import { piano, prime, sound, strike, unlock, volumes } from './audio';
 
-const defaults = { theme: 'light', music: 42, effects: 38, sfx: true };
+const defaults = { theme: 'light', music: 42, effects: 38, sfx: true, ambient: true };
 const storageKey = 'verse-3';
 function load() {
   try {
@@ -15,6 +15,7 @@ function load() {
       theme: saved?.theme === 'dark' ? 'dark' : 'light',
       music: Number.isFinite(saved?.music) ? Math.max(0, Math.min(100, saved.music)) : defaults.music,
       sfx: saved?.sfx !== false,
+      ambient: saved?.ambient !== false,
     };
   } catch {
     return defaults;
@@ -64,7 +65,7 @@ export default function FxProvider({ children }) {
   }, [prefs.music, prefs.sfx, prefs.effects]);
   useEffect(() => {
     let pop = 0;
-    const target = (e) => e.target.closest('button,a,summary,[data-pad]');
+    const target = (e) => e.target.closest('button,a,summary,[data-pad],[data-key]');
     const padTone = (el) => {
       const pad = tongues[Number(el.dataset.pad)];
       if (pad) strike(pad[1], prefs.effects, true);
@@ -79,7 +80,8 @@ export default function FxProvider({ children }) {
         el.closest('.notes')
       )
         return;
-      if (el.matches('[data-pad]')) padTone(el);
+      if (el.matches('[data-key]')) piano(Number(el.dataset.key), true);
+      else if (el.matches('[data-pad]')) padTone(el);
       else if (el.closest('#skills,#experience,.cover')) sound('paper', 1.5, 0.25, true);
       else if (el.closest('.dock,.tools')) sound('glass', 1.35, 0.27, true);
       else if (el.closest('#github,#contact')) sound('glass', 0.85, 0.26, true);
@@ -121,28 +123,6 @@ export default function FxProvider({ children }) {
       document.removeEventListener('click', click, true);
     };
   }, [prefs.sfx, prefs.music, prefs.effects]);
-  // A single supplied recording can be bundled locally. No third-party player or tracking.
-  useEffect(() => {
-    const src = import.meta.env.VITE_SOUNDTRACK_URL;
-    if (!src || !prefs.sfx) return;
-    const song = new Audio(src);
-    song.volume = 0.18;
-    song.loop = true;
-    const play = () => {
-      if (song.paused && !document.hidden) song.play().catch(() => {});
-    };
-    const resume = () => (document.hidden ? song.pause() : play());
-    play();
-    document.addEventListener('click', play);
-    document.addEventListener('keydown', play);
-    document.addEventListener('visibilitychange', resume);
-    return () => {
-      song.pause();
-      document.removeEventListener('click', play);
-      document.removeEventListener('keydown', play);
-      document.removeEventListener('visibilitychange', resume);
-    };
-  }, [prefs.sfx]);
   function theme(value, button) {
     const change = () => update({ theme: value });
     if (!full) return change();

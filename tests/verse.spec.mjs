@@ -344,11 +344,14 @@ test('all four strands open the corresponding case study and return focus', asyn
   }
 });
 
-test('steel project tones and sampled foley respect the sound switch', async ({ page }) => {
+test('felt piano on the name, steel drum on projects, and tape on the portrait respect mute', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => {
     window.notesPlayed = [];
     window.samplesPlayed = [];
+    window.pianoRates = [];
     // The live value can still be the oscillator's default until the renderer
     // advances to the next audio block. Observe the scheduled strike instead.
     const scheduled = new WeakMap();
@@ -364,25 +367,24 @@ test('steel project tones and sampled foley respect the sound switch', async ({ 
     };
     const source = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
-      window.samplesPlayed.push(this.buffer.duration);
+      if (!this.loop) window.samplesPlayed.push(this.buffer.duration);
+      if (this.buffer.duration > 3 && !this.loop) window.pianoRates.push(this.playbackRate.value);
       return source.apply(this, args);
     };
   });
   const projects = page.locator('.project');
-  await projects.first().hover();
-  expect(await page.evaluate(() => window.notesPlayed)).toEqual([]);
   await page.locator('.hello').click();
   await expect.poll(() => page.evaluate(() => window.samplesPlayed.length)).toBeGreaterThan(0);
-  await page.locator('h1 [data-pad]').first().hover();
-  await expect.poll(() => page.evaluate(() => window.notesPlayed.length)).toBe(3);
+  await page.locator('h1 [data-key]').first().hover();
+  await expect.poll(() => page.evaluate(() => window.pianoRates.length)).toBe(1);
   const signature = button(page, 'Play the letters in Shiv Chavda');
   await signature.press('Enter');
   await signature.press('Space');
-  await expect.poll(() => page.evaluate(() => window.notesPlayed.length)).toBe(9);
-  expect(await page.evaluate(() => window.notesPlayed[3] !== window.notesPlayed[6])).toBe(true);
-  await page.waitForFunction(
-    () => performance.getEntriesByType('resource').filter((r) => r.name.includes('/sfx/')).length === 4,
-  );
+  await expect.poll(() => page.evaluate(() => window.pianoRates.length)).toBe(3);
+  const rates = await page.evaluate(() => window.pianoRates);
+  expect(rates[1]).not.toBe(rates[2]);
+  expect(rates.every((rate) => rate < 1)).toBe(true);
+  expect(await page.evaluate(() => window.notesPlayed)).toEqual([]);
   await page.locator('#projects').evaluate((el) => el.scrollIntoView());
   await page.mouse.move(5, 5);
   await page.evaluate(() => {
@@ -393,12 +395,15 @@ test('steel project tones and sampled foley respect the sound switch', async ({ 
   expect(tones.length).toBe(18);
   expect(new Set(tones.filter((_, i) => i % 3 === 0)).size).toBe(6);
   await button(page, 'Swap portrait').click();
-  await expect.poll(() => page.evaluate(() => window.samplesPlayed.some((d) => d > 0.42))).toBe(true);
+  await expect
+    .poll(() => page.evaluate(() => window.samplesPlayed.some((d) => d > 0.42 && d < 1.5)))
+    .toBe(true);
   await button(page, 'Mute sound').click();
   const count = await page.evaluate(() => window.notesPlayed.length);
   await projects.first().hover();
   await signature.press('Space');
   expect(await page.evaluate(() => window.notesPlayed.length)).toBe(count);
+  expect(await page.evaluate(() => window.pianoRates.length)).toBe(3);
 });
 
 test('comic bursts are transient and respect motion preferences', async ({ page }) => {
@@ -469,4 +474,33 @@ test('Pip follows pointer movement at rest and still looks around on the web', a
   await expect.poll(look).toBeLessThan(-1);
   await page.mouse.move(160, 800);
   await expect.poll(look).toBeGreaterThan(1);
+});
+
+test('the lo-fi loop can be paused independently, stays paused on reload and resumes on demand', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('.hello').click();
+  const pause = button(page, 'Pause music'),
+    play = button(page, 'Play music');
+  await expect(pause).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          performance.getEntriesByType('resource').filter((r) => r.name.includes('after-hours.mp3'))
+            .length,
+      ),
+    )
+    .toBe(1);
+  await pause.click();
+  await expect(play).toBeVisible();
+  await expect(button(page, 'Mute sound')).toBeVisible();
+  await page.reload();
+  await page.locator('.hello').click();
+  await expect(play).toBeVisible();
+  await play.click();
+  await expect(pause).toBeVisible();
+  await button(page, 'Mute sound').click();
+  await expect(play).toBeVisible();
 });

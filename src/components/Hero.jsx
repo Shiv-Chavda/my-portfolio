@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Mail, Pause, Play } from 'lucide-react';
-import { strike } from '../fx/audio';
-import { tongues } from '../fx/pads';
+import { piano } from '../fx/audio';
 import { profile } from '../data/content';
 import { Bar } from './Controls';
 import { Github, Linkedin } from './Marks';
@@ -59,7 +58,7 @@ function Roles() {
 }
 function Lettering({ word, offset = 0 }) {
   return Array.from(word, (letter, i) => (
-    <b key={i} data-pad={(offset + i) % tongues.length}>
+    <b key={i} data-key={offset + i}>
       {letter}
     </b>
   ));
@@ -73,7 +72,7 @@ function Signature() {
     const letters = e.currentTarget.querySelectorAll('b');
     const chosen = e.target.closest('b') || letters[next.current];
     next.current = (Array.prototype.indexOf.call(letters, chosen) + 1) % letters.length;
-    if (prefs.sfx) strike(tongues[Number(chosen.dataset.pad)][1], prefs.effects, true);
+    if (prefs.sfx) piano(Number(chosen.dataset.key));
     if (full) {
       chosen.animate(
         [

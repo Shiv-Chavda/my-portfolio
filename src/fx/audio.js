@@ -1,5 +1,4 @@
-// The pads and the interface have independent gain controls. Load the four
-// short, original foley samples only after an explicit sound gesture.
+// All cues and the backing loop share one audio context.
 let ctx, output, fx;
 const samples = new Map();
 function loadSample(name) {
@@ -20,7 +19,7 @@ function loadSample(name) {
 }
 export function prime() {
   if (!unlock()) return;
-  for (const key of ['glass', 'sling', 'paper', 'peel']) loadSample(key);
+  for (const key of ['glass', 'sling', 'paper', 'peel', 'felt']) loadSample(key);
 }
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 export function unlock() {
@@ -33,7 +32,7 @@ export function unlock() {
     output.connect(ctx.destination);
     fx.connect(ctx.destination);
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume().catch(() => {});
   return true;
 }
 
@@ -53,7 +52,7 @@ function voice(dest, t, f, end, duration, volume, type = 'sine', attack = 0.007)
 
 let lastHover = -1;
 export function sound(name, rate = 1, level = 0.72, hover = false) {
-  if (!ctx || !fx.gain.value || ctx.state === 'closed') return;
+  if (!ctx || !fx.gain.value || ctx.state === 'closed' || (hover && ctx.state !== 'running')) return;
   if (hover && ctx.currentTime - lastHover < 0.08) return;
   if (hover) lastHover = ctx.currentTime;
   const t = ctx.currentTime;
@@ -83,4 +82,85 @@ export function strike(midi, volume, preview = false) {
   voice(bus, t, f * 1.004, f, 1.9, 0.15);
   voice(bus, t, f * 2.01, f * 2, 0.76, 0.045);
   voice(bus, t, f * 3.24, f * 3.21, 0.27, 0.022);
+}
+
+// Transpose a single softly struck C3 to the visitor's chosen piano key.
+// Assignment is per letter. A pointer sweep never queues stale notes.
+const pianoKeys = [-5, -3, 0, 2, 4, 7, 9];
+let lastKey = -1;
+export function piano(index, hover = false) {
+  if (!ctx || !fx.gain.value || (hover && ctx.state !== 'running')) return;
+  if (hover && ctx.currentTime - lastKey < 0.062) return;
+  lastKey = ctx.currentTime;
+  const shift = pianoKeys[index % pianoKeys.length];
+  sound('felt', 2 ** (shift / 12), 0.48);
+}
+
+let recording,
+  offset = 0;
+export function startMusic(report) {
+  if (!unlock()) return;
+  let active = true,
+    source,
+    started;
+  const mix = ctx.createGain();
+  mix.gain.value = 0;
+  mix.connect(ctx.destination);
+  const play = () => {
+    if (!active || source || document.hidden || ctx.state !== 'running') return;
+    recording ??= fetch('/audio/after-hours.mp3')
+      .then((r) => {
+        if (!r.ok) throw Error(r.status);
+        return r.arrayBuffer();
+      })
+      .then((bytes) => ctx.decodeAudioData(bytes))
+      .catch(() => {
+        recording = null;
+        return null;
+      });
+    recording.then((buffer) => {
+      if (!buffer || !active || source || document.hidden || ctx.state !== 'running') return;
+      source = ctx.createBufferSource();
+      source.loop = true;
+      source.buffer = buffer;
+      source.connect(mix);
+      started = ctx.currentTime;
+      mix.gain.cancelScheduledValues(started);
+      mix.gain.setValueAtTime(0, started);
+      mix.gain.linearRampToValueAtTime(0.155, started + 0.55);
+      source.start(started, offset);
+      report(true);
+    });
+  };
+  function pause() {
+    if (!source) return;
+    const now = ctx.currentTime;
+    offset = (offset + now - started) % source.buffer.duration;
+    const previous = source;
+    mix.gain.cancelScheduledValues(now);
+    mix.gain.setTargetAtTime(0, now, 0.018);
+    previous.stop(now + 0.1);
+    previous.onended = () => previous.disconnect();
+    source = null;
+    if (active) report(false);
+  }
+  const sync = () => (document.hidden || ctx.state !== 'running' ? pause() : play());
+  const resume = (event) => {
+    if (source || event.target.closest?.('[data-track],[data-mute]')) return;
+    if (unlock()) play();
+  };
+  ctx.addEventListener('statechange', sync);
+  document.addEventListener('visibilitychange', sync);
+  document.addEventListener('click', resume);
+  document.addEventListener('keydown', resume);
+  play();
+  return () => {
+    active = false;
+    pause();
+    ctx.removeEventListener('statechange', sync);
+    document.removeEventListener('visibilitychange', sync);
+    document.removeEventListener('click', resume);
+    document.removeEventListener('keydown', resume);
+    setTimeout(() => mix.disconnect(), 150);
+  };
 }
