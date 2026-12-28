@@ -373,7 +373,7 @@ test('all four strands open the corresponding case study and return focus', asyn
   }
 });
 
-test('felt piano on the name, steel drum on projects, and tape on the portrait respect mute', async ({
+test('high piano on the name, steel drum on projects, and tape on the portrait respect mute', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -407,12 +407,12 @@ test('felt piano on the name, steel drum on projects, and tape on the portrait r
   await page.locator('h1 [data-key]').first().hover();
   await expect.poll(() => page.evaluate(() => window.pianoRates.length)).toBe(1);
   const signature = button(page, 'Play the letters in Shiv Chavda');
-  await signature.press('Enter');
-  await signature.press('Space');
-  await expect.poll(() => page.evaluate(() => window.pianoRates.length)).toBe(3);
+  // The first hover and all ten keyboard-played letters use the same high register.
+  const semitonesAboveC3 = [19, 19, 21, 24, 26, 28, 31, 33, 19, 21, 24];
+  for (let i = 0; i < 10; i++) await signature.press(i % 2 ? 'Space' : 'Enter');
+  await expect.poll(() => page.evaluate(() => window.pianoRates.length)).toBe(semitonesAboveC3.length);
   const rates = await page.evaluate(() => window.pianoRates);
-  expect(rates[1]).not.toBe(rates[2]);
-  expect(rates.every((rate) => rate < 1)).toBe(true);
+  rates.forEach((rate, i) => expect(12 * Math.log2(rate)).toBeCloseTo(semitonesAboveC3[i], 4));
   expect(await page.evaluate(() => window.notesPlayed)).toEqual([]);
   await page.locator('#projects').evaluate((el) => el.scrollIntoView());
   await page.mouse.move(5, 5);
@@ -432,7 +432,7 @@ test('felt piano on the name, steel drum on projects, and tape on the portrait r
   await projects.first().hover();
   await signature.press('Space');
   expect(await page.evaluate(() => window.notesPlayed.length)).toBe(count);
-  expect(await page.evaluate(() => window.pianoRates.length)).toBe(3);
+  expect(await page.evaluate(() => window.pianoRates)).toEqual(rates);
 });
 
 test('comic bursts are transient and respect motion preferences', async ({ page }) => {

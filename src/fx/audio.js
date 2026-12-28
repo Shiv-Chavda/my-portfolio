@@ -84,16 +84,16 @@ export function strike(midi, volume, preview = false) {
   voice(bus, t, f * 3.24, f * 3.21, 0.27, 0.022);
 }
 
-// Transpose a single softly struck C3 to the visitor's chosen piano key.
-// Assignment is per letter. A pointer sweep never queues stale notes.
-const pianoKeys = [-5, -3, 0, 2, 4, 7, 9];
+// Map the soft C3 recording to the upper register, G4 through A5.
+const feltRoot = hz(48);
+const pianoKeys = [67, 69, 72, 74, 76, 79, 81];
 let lastKey = -1;
 export function piano(index, hover = false) {
   if (!ctx || !fx.gain.value || (hover && ctx.state !== 'running')) return;
   if (hover && ctx.currentTime - lastKey < 0.062) return;
   lastKey = ctx.currentTime;
-  const shift = pianoKeys[index % pianoKeys.length];
-  sound('felt', 2 ** (shift / 12), 0.48);
+  const note = pianoKeys[index % pianoKeys.length];
+  sound('felt', hz(note) / feltRoot, 0.36);
 }
 
 let recording,
