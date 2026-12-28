@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, GitBranch, GitCommitHorizontal } from 'lucide-react';
 import Heading from '../components/Heading';
 import { profile } from '../data/content';
+import { Github } from '../components/Marks';
+import ContributionCalendar from '../components/ContributionCalendar';
+import savedCalendar from '../data/contributions.json';
 
 const CACHE = 'gh-repos';
 const colors = ['#1bb6bd', '#ff3957', '#ffbd35', '#9474ed', '#42bf83', '#fb8338', '#939299'];
 
 const ago = (date) => {
-  const days = Math.max(0, Math.floor((Date.now() - new Date(date)) / 864e5));
+  const minutes = Math.max(0, Math.floor((Date.now() - new Date(date)) / 60000));
+  const days = Math.floor(minutes / 1440);
   const f = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return f.format(-minutes, 'minute');
+  if (!days) return f.format(-Math.floor(minutes / 60), 'hour');
   if (days < 30) return f.format(-days, 'day');
   if (days < 365) return f.format(-Math.floor(days / 30), 'month');
   return f.format(-Math.floor(days / 365), 'year');
@@ -42,8 +49,68 @@ async function loadRepos() {
   return repos;
 }
 
+async function getCalendar() {
+  const result = await fetch('/api/contributions', { signal: AbortSignal.timeout(8500) });
+  if (!result.ok) throw new Error('Calendar unavailable');
+  const data = await result.json();
+  if (
+    !Number.isFinite(Date.parse(data?.start)) ||
+    !Array.isArray(data.counts) ||
+    data.counts.length < 365 ||
+    data.counts.length > 372 ||
+    !data.counts.every((n) => Number.isSafeInteger(n) && n >= 0) ||
+    data.levels?.length !== data.counts.length ||
+    !/^[0-4]+$/.test(data.levels)
+  )
+    throw new Error('Invalid contribution data');
+  return data;
+}
+
+async function getPush() {
+  const response = await fetch('https://api.github.com/users/' + profile.githubUser + '/events/public', {
+    signal: AbortSignal.timeout(6500),
+  });
+  if (!response.ok) return null;
+  const events = await response.json();
+  return events.find(
+    (event) =>
+      event.public &&
+      event.type === 'PushEvent' &&
+      /^[\w.-]+\/[\w.-]+$/.test(event.repo?.name) &&
+      event.payload?.ref?.startsWith('refs/heads/') &&
+      /^[a-f0-9]{40}$/.test(event.payload.head) &&
+      Number.isFinite(Date.parse(event.created_at)),
+  );
+}
+
+function LatestPush({ push }) {
+  const { repo, payload, created_at: time } = push;
+  return (
+    <a
+      className="gh-push"
+      href={'https://github.com/' + repo.name + '/commit/' + payload.head}
+      target="_blank"
+      rel="noreferrer"
+    >
+      <span>
+        <GitCommitHorizontal size={20} aria-hidden="true" /> Latest public push
+      </span>
+      <strong>{repo.name.split('/')[1]}</strong>
+      <span>
+        <GitBranch size={14} aria-hidden="true" />
+        {payload.ref.slice('refs/heads/'.length)}
+      </span>
+      <time dateTime={time} title={new Date(time).toLocaleString()}>
+        {ago(time)} <ArrowUpRight size={16} aria-hidden="true" />
+      </time>
+    </a>
+  );
+}
+
 export default function GithubActivity() {
   const ref = useRef(null);
+  const [calendar, setCalendar] = useState(null);
+  const [push, setPush] = useState(null);
   const [repos, setRepos] = useState(null);
   const [filter, setFilter] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -54,6 +121,8 @@ export default function GithubActivity() {
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
+        getCalendar().then(setCalendar, () => setCalendar(savedCalendar));
+        getPush().then(setPush, () => setPush(null));
         loadRepos().then(setRepos, () => setFailed(true));
       },
       { rootMargin: '400px' },
@@ -81,7 +150,28 @@ export default function GithubActivity() {
 
   return (
     <section id="github" className="section wrap" ref={ref}>
-      <Heading>Latest on GitHub</Heading>
+      <div className="section-top">
+        <Heading>GitHub activity</Heading>
+        <a
+          className="gh-profile"
+          href={profile.github}
+          aria-label="Visit Shiv on GitHub"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <Github />
+          <span>@{profile.githubUser}</span>
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      </div>
+      <div className="gh-card">
+        {calendar ? (
+          <ContributionCalendar calendar={calendar} snapshot={calendar === savedCalendar} />
+        ) : (
+          <p className="gh-pending">Loading contributions…</p>
+        )}
+        {push && <LatestPush push={push} />}
+      </div>
       {!repos && (
         <p className="panel plain">
           {failed ? '' : 'Loading repositories… '}
@@ -92,6 +182,7 @@ export default function GithubActivity() {
       )}
       {repos && (
         <>
+          <h3 className="gh-repo-title">Recent repositories</h3>
           {total > 0 && (
             <div className="langs">
               <div className="lang-bar" aria-hidden="true">

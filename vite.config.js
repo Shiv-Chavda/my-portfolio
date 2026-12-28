@@ -1,7 +1,14 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import contributions from './api/contributions.js';
 
-// https://vite.dev/config/
+function serveCalendar(server) {
+  server.middlewares.use('/api/contributions', contributions);
+}
+
 export default defineConfig({
-  plugins: [react()],
-})
+  plugins: [
+    react(),
+    { name: 'github-calendar', configureServer: serveCalendar, configurePreviewServer: serveCalendar },
+  ],
+});

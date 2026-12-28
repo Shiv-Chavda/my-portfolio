@@ -15,6 +15,29 @@ test.beforeEach(async ({ page }) => {
       ],
     }),
   );
+  await page.route('**/api.github.com/**/events/public', (route) =>
+    route.fulfill({
+      json: [
+        { type: 'WatchEvent', public: true },
+        {
+          type: 'PushEvent',
+          public: true,
+          repo: { name: 'Shiv-Chavda/Example' },
+          payload: { ref: 'refs/heads/portfolio-v2', head: 'a'.repeat(40) },
+          created_at: '2026-05-05T19:00:00Z',
+        },
+      ],
+    }),
+  );
+  await page.route('**/api/contributions', (route) =>
+    route.fulfill({
+      json: {
+        start: '2026-01-01',
+        counts: [1, 4, 2, ...Array(361).fill(0), 1],
+        levels: '142' + '0'.repeat(361) + '1',
+      },
+    }),
+  );
   // Never send a real message from the browser tests.
   await page.route('**/formspree.io/**', (route) => route.fulfill({ json: { ok: true } }));
   await page.goto('/');
@@ -95,6 +118,9 @@ test('dock stays clear of buttons and controls', async ({ page }) => {
 });
 test('automated accessibility scan on both palettes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('#github').evaluate((el) => el.scrollIntoView());
+  await expect(page.locator('.gh-push')).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 });
     if (width === 390) await button(page, 'Dark mode').click();
@@ -150,10 +176,13 @@ test('keyboard shortcuts do not hijack form input', async ({ page }) => {
 });
 test('offline services keep a GitHub link and preserve the unsent message', async ({ page }) => {
   await page.route('**/api.github.com/**', (route) => route.abort());
+  await page.route('**/api/contributions', (route) => route.fulfill({ status: 503 }));
   await page.route('**/formspree.io/**', (route) => route.fulfill({ status: 503 }));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('#contact').scrollIntoViewIfNeeded();
   await expect(page.getByText('See all my work on GitHub')).toBeVisible();
+  await expect(page.locator('.gh-snapshot')).toContainText('Saved GitHub activity through');
+  await expect(page.locator('.gh-push')).toHaveCount(0);
   await page.getByLabel('Your name').fill('Test');
   await page.getByLabel('Email address').fill('test@example.com');
   await page.getByLabel('Your message').fill('Please keep this message');
@@ -559,4 +588,58 @@ test('the same background stays fixed across every section and illustrated chapt
       .evaluateAll((rows) => rows.some((el) => el.scrollWidth > el.clientWidth + 1));
     expect(overflow, 'summary width at ' + width).toBe(false);
   }
+});
+
+test('GitHub graph reads days in order, links the push and supports keyboard and pointer input', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('#github').evaluate((el) => el.scrollIntoView());
+  const chart = page.locator('.gh-card');
+  await expect(chart.locator('.gh-snapshot')).toHaveCount(0);
+  await expect(chart.locator('.gh-stats strong')).toHaveText(['8', '4', '3d']);
+  await expect(chart.locator('[data-day]')).toHaveCount(365);
+  await expect(chart.locator('.gh-push')).toHaveAttribute(
+    'href',
+    'https://github.com/Shiv-Chavda/Example/commit/' + 'a'.repeat(40),
+  );
+  await expect(chart.locator('.gh-push')).toContainText('portfolio-v2');
+  const picker = chart.getByRole('slider');
+  await expect(picker).toHaveAttribute('aria-valuetext', '2 Jan 2026, 4 contributions');
+  await picker.press('ArrowRight');
+  await expect(picker).toHaveAttribute('aria-valuetext', '3 Jan 2026, 2 contributions');
+  await picker.press('End');
+  await expect(button(page, 'Next day')).toBeDisabled();
+  await expect(picker).toHaveAttribute('aria-valuetext', '31 Dec 2026, 1 contribution');
+  await button(page, 'Previous day').click();
+  await expect(picker).toHaveAttribute('aria-valuetext', '30 Dec 2026, 0 contributions');
+  await chart.locator('[data-day="0"]').hover();
+  await expect(picker).toHaveAttribute('aria-valuetext', '1 Jan 2026, 1 contribution');
+  await expect(button(page, 'Previous day')).toBeDisabled();
+  for (const width of [320, 390, 595, 768, 860, 900, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    const overflow = await chart.evaluate((el) =>
+      [el, el.querySelector('.gh-weeks'), el.querySelector('.gh-readout')].some(
+        (node) => node.scrollWidth > node.clientWidth + 1,
+      ),
+    );
+    expect(overflow, 'Calendar overflow at width ' + width).toBe(false);
+  }
+});
+
+test.describe('Touch calendar', () => {
+  test.use({ hasTouch: true, viewport: { width: 375, height: 780 } });
+  test('both halves of the year are reachable without horizontal scrolling', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('#github').evaluate((el) => el.scrollIntoView());
+    const first = page.locator('[data-day="1"]');
+    const last = page.locator('[data-day="364"]');
+    await expect(first).toBeInViewport();
+    await expect(last).toBeInViewport();
+    await last.tap();
+    await expect(page.locator('.gh-readout')).toContainText('31 Dec 2026');
+    await first.tap();
+    await expect(page.locator('.gh-readout')).toContainText('2 Jan 2026');
+    await expect(page.locator('.ink-pop')).toHaveCount(0);
+  });
 });

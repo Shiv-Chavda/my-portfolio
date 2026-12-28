@@ -91,7 +91,7 @@ export default function FxProvider({ children }) {
       const el = target(e);
       if (
         !prefs.sfx ||
-        e.target.closest('.notes,.swing,[data-mute],input,textarea,select,[contenteditable]')
+        e.target.closest('.notes,.swing,.gh-scrubber,[data-mute],input,textarea,select,[contenteditable]')
       )
         return;
       unlock();

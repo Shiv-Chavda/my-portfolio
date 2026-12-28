@@ -30,7 +30,7 @@ export default function Burst() {
     function pop(e) {
       if (
         e.button !== 0 ||
-        e.target.closest('input,textarea,select,.notes,.swing,dialog,[contenteditable]') ||
+        e.target.closest('input,textarea,select,.notes,.swing,.gh-calendar,dialog,[contenteditable]') ||
         e.detail === 0
       )
         return;

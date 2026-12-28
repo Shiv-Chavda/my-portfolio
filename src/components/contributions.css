@@ -1,0 +1,338 @@
+.gh-profile,
+.gh-push,
+.gh-push span,
+.gh-push time,
+.gh-caption,
+.gh-readout,
+.gh-key {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.gh-profile {
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.gh-profile:hover,
+.gh-push:hover strong,
+.gh-push:hover time {
+  color: var(--pop);
+}
+.gh-card {
+  --pad: clamp(14px, 2.3vw, 26px);
+  container-type: inline-size;
+  border-radius: 17px;
+  border: 1.5px solid var(--text);
+  box-shadow: 3px 4px 0 var(--text);
+  background: var(--card);
+  overflow: hidden;
+  margin: 0 3px 42px 0;
+  font-variant-numeric: tabular-nums;
+}
+.gh-calendar {
+  padding: var(--pad);
+  --level0: #343540;
+  --level1: #176059;
+  --level2: #158980;
+  --level3: #23c7ae;
+  --level4: #6bffce;
+}
+[data-theme='light'] .gh-calendar {
+  --level0: #eceef1;
+  --level1: #a4efda;
+  --level2: #50d4ba;
+  --level3: #08a592;
+  --level4: #006e66;
+}
+.gh-pending {
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.gh-stats,
+.gh-total {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.gh-stats {
+  gap: clamp(18px, 5cqw, 44px);
+  line-height: 1.15;
+  margin-bottom: 30px;
+}
+.gh-stats strong {
+  display: block;
+  font-size: 27px;
+  letter-spacing: -0.055em;
+}
+.gh-stats small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+.gh-total {
+  margin-right: auto;
+}
+.gh-total b {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+}
+.gh-total strong {
+  font: 56px/0.99 var(--title);
+  letter-spacing: 0.01em;
+  transform: rotate(-4deg);
+  text-shadow: 2px 2px var(--red);
+}
+.gh-scrubber {
+  --gap: 3px;
+  position: relative;
+}
+.gh-scrubber input {
+  position: absolute;
+  margin: 0;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+}
+.gh-scrubber:focus-within {
+  outline: 2px solid var(--pop);
+  outline-offset: 7px;
+  border-radius: 3px;
+}
+.gh-weeks {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: 39px;
+  padding: 20px 0 0 36px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: crosshair;
+  color: var(--muted);
+  font: 12px var(--mono);
+}
+.gh-week {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  gap: var(--gap);
+  position: relative;
+}
+.gh-month {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+}
+.gh-week:nth-last-child(-n + 2) .gh-month {
+  display: none;
+}
+.gh-weekdays {
+  position: absolute;
+  inset: 20px auto 0 0;
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  row-gap: var(--gap);
+  align-items: center;
+  font: 12px/1 var(--mono);
+  color: var(--muted);
+}
+.gh-weekdays span:first-child {
+  grid-row: 2;
+}
+.gh-weekdays span:nth-child(2) {
+  grid-row: 4;
+}
+.gh-weekdays span:last-child {
+  grid-row: 6;
+}
+.gh-calendar i {
+  display: block;
+  border-radius: 23%;
+  aspect-ratio: 1;
+  background: var(--level0);
+}
+.gh-calendar [data-level='1'] {
+  background: var(--level1);
+}
+.gh-calendar [data-level='2'] {
+  background: var(--level2);
+}
+.gh-calendar [data-level='3'] {
+  background: var(--level3);
+}
+.gh-calendar [data-level='4'] {
+  background: var(--level4);
+}
+.gh-week i {
+  width: 100%;
+  position: relative;
+}
+.gh-week i.picked {
+  outline: 2px solid var(--pop);
+  outline-offset: 1px;
+  z-index: 1;
+}
+.gh-caption {
+  margin-top: 21px;
+  justify-content: space-between;
+}
+.gh-key {
+  font: 12px var(--mono);
+  color: var(--muted);
+  gap: 4px;
+}
+.gh-key i {
+  width: 11px;
+}
+.gh-readout {
+  gap: 10px;
+  font-size: 14px;
+}
+.gh-readout span {
+  min-width: 218px;
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  gap: 9px;
+}
+.gh-readout b {
+  color: var(--text);
+}
+.gh-readout button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+}
+.gh-readout button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.gh-readout button:enabled:hover {
+  background: var(--text);
+  color: var(--card);
+}
+.gh-snapshot {
+  color: var(--muted);
+  margin-top: 12px;
+  font-size: 13px;
+}
+.gh-push {
+  padding: 16px var(--pad);
+  border-top: 1px dashed var(--edge);
+  background: color-mix(in srgb, var(--aqua) 5%, var(--card));
+  color: var(--muted);
+  gap: 15px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.gh-push svg:first-child {
+  color: var(--aqua);
+}
+.gh-push strong {
+  color: var(--text);
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+.gh-push time {
+  white-space: nowrap;
+  margin-left: auto;
+}
+.gh-repo-title {
+  margin-bottom: 16px;
+  font-size: 20px;
+}
+@container (max-width: 715px) {
+  .gh-weeks {
+    grid-template-columns: repeat(27, minmax(0, 1fr));
+    padding-left: 0;
+  }
+  .gh-week:nth-child(26) .gh-month,
+  .gh-week:nth-child(27) .gh-month,
+  .gh-weekdays {
+    display: none;
+  }
+  .gh-week i {
+    max-height: 17px;
+  }
+  .gh-scrubber {
+    --gap: clamp(2px, 0.6cqw, 4px);
+  }
+  .gh-stats {
+    gap: 3cqw;
+  }
+  .gh-push {
+    gap: 10px;
+  }
+  .gh-pending {
+    min-height: 445px;
+  }
+}
+@container (max-width: 565px) {
+  .gh-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 21px;
+    gap: 18px 10px;
+  }
+  .gh-stats strong {
+    font-size: 22px;
+  }
+  .gh-total {
+    grid-column: 1/-1;
+  }
+  .gh-total strong {
+    font-size: 47px;
+  }
+  .gh-caption {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .gh-readout {
+    width: 100%;
+    justify-content: space-between;
+    text-align: center;
+    gap: 3px;
+  }
+  .gh-readout button {
+    width: 38px;
+    height: 38px;
+  }
+  .gh-push {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 7px;
+    font-size: 13px;
+  }
+  .gh-push strong,
+  .gh-push span {
+    grid-column: 1/-1;
+  }
+  .gh-push span:first-child {
+    grid-column: 1;
+  }
+  .gh-push time {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+@container (max-width: 390px) {
+  .gh-readout span {
+    min-width: 0;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .gh-weeks {
+    font-size: 11px;
+  }
+}
+@media (max-width: 470px) {
+  .gh-profile span {
+    display: none;
+  }
+}
