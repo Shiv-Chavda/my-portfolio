@@ -129,8 +129,8 @@ export default function Hero() {
           </h1>
           <Roles />
           <p>
-            I build <b>web and mobile apps</b> and the <b>backend systems</b> that power them, with a
-            focus on performance and accessibility.
+            I’m passionate about <b>cross-platform mobile development</b>, <b>robust backend systems</b>,
+            and making every interaction feel unapologetically fast.
           </p>
           <div className="actions">
             <a href="#contact" className="btn btn-hot">

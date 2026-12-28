@@ -62,8 +62,22 @@ export function sound(name, rate = 1, level = 0.72, hover = false) {
     const gain = ctx.createGain();
     source.buffer = buffer;
     source.playbackRate.value = rate;
-    gain.gain.value = level;
-    source.connect(gain).connect(fx);
+    if (name === 'felt') {
+      // Speeding up a felt sample also brightens its hammer noise. Round off
+      // the attack and let the cutoff follow the key to keep the high notes clear.
+      const tone = ctx.createBiquadFilter();
+      tone.type = 'lowpass';
+      tone.frequency.value = 1500 + 150 * rate;
+      tone.Q.value = -4;
+      const now = ctx.currentTime;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(level, now + 0.011);
+      source.connect(tone).connect(gain);
+    } else {
+      gain.gain.value = level;
+      source.connect(gain);
+    }
+    gain.connect(fx);
     source.start();
   });
 }

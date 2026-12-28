@@ -1,4 +1,4 @@
-// All site text lives here. Edit this file to update the portfolio.
+// Contact links, experience, projects and skills. The intro and bio live in Hero and About.
 
 export const profile = {
   email: 'shivchavda11@gmail.com',
@@ -9,12 +9,6 @@ export const profile = {
   resume: 'https://drive.google.com/file/d/1WAcOfxvWUs_0BnS8Rdk575KxqzjpkwN6/view?usp=sharing',
   formEndpoint: 'https://formspree.io/f/mwvwjnvr',
 };
-
-export const about = [
-  'I’m Shiv, a software engineer based in Gujarat, India. I graduated from IIIT Vadodara in 2026 with a degree in Computer Science and Engineering.',
-  'I enjoy working on both sides of an application. I like getting the small details of an interface right, and I’m just as happy digging through a slow query or simplifying an API.',
-  'Away from the keyboard, I’m usually playing music and watching a movie or catching up on One Piece.',
-];
 
 export const experience = [
   {

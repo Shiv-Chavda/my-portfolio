@@ -381,6 +381,14 @@ test('high piano on the name, steel drum on projects, and tape on the portrait r
     window.notesPlayed = [];
     window.samplesPlayed = [];
     window.pianoRates = [];
+    window.feltTones = [];
+    const connect = AudioBufferSourceNode.prototype.connect;
+    AudioBufferSourceNode.prototype.connect = function (target, ...args) {
+      if (target instanceof BiquadFilterNode) {
+        window.feltTones.push({ type: target.type, frequency: target.frequency.value });
+      }
+      return connect.call(this, target, ...args);
+    };
     // The live value can still be the oscillator's default until the renderer
     // advances to the next audio block. Observe the scheduled strike instead.
     const scheduled = new WeakMap();
@@ -433,6 +441,12 @@ test('high piano on the name, steel drum on projects, and tape on the portrait r
   await signature.press('Space');
   expect(await page.evaluate(() => window.notesPlayed.length)).toBe(count);
   expect(await page.evaluate(() => window.pianoRates)).toEqual(rates);
+  const filters = await page.evaluate(() => window.feltTones);
+  expect(filters).toHaveLength(rates.length);
+  expect(filters.every((f) => f.type === 'lowpass' && f.frequency > 1800 && f.frequency < 2700)).toBe(
+    true,
+  );
+  expect(filters[7].frequency).toBeGreaterThan(filters[1].frequency);
 });
 
 test('comic bursts are transient and respect motion preferences', async ({ page }) => {

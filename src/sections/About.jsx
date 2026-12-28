@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import Heading from '../components/Heading';
-import { about } from '../data/content';
 import { useFx } from '../fx/fxContext';
 
 export default function About() {
@@ -56,9 +55,24 @@ export default function About() {
           </button>
         </div>
         <div className="about-text">
-          {about.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
+          <p>
+            I’m Shiv, a software developer based in Gujarat, India. I graduated from IIIT Vadodara in
+            2026 with a B.Tech in Computer Science and Engineering.
+          </p>
+          <p>
+            I build cross-platform apps with Flutter and <strong>scalable backends</strong> with Node.js
+            and PostgreSQL. I love fine-tuning state management so real-time updates feel smooth, even
+            when a lot is happening on screen.
+          </p>
+          <p>
+            I’m drawn to <strong>practical uses of AI</strong>. I like exploring connections in
+            <em> graph databases</em> and building apps where <em>large language models</em> can point
+            people to the sources behind their answers.
+          </p>
+          <p>
+            Away from the keyboard, I’m usually playing music and watching a movie or catching up on One
+            Piece.
+          </p>
         </div>
       </div>
     </section>
