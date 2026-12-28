@@ -47,9 +47,9 @@ export default function About() {
                   srcSet="/shiv-480.webp 480w, /shiv-900.webp 900w"
                   sizes="(max-width: 610px) 284px, (max-width: 800px) 250px, 310px"
                   width="900"
-                  height="1350"
+                  height="1200"
                   loading="lazy"
-                  alt="Shiv Chavda smiling in a pink turban and a patterned formal jacket"
+                  alt="Shiv Chavda smiling on a boat with mountains and a lake behind him"
                 />
               </span>
             )}
