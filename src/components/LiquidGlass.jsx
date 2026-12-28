@@ -47,6 +47,7 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
     let pos,
       target,
       speed = 0,
+      last = 0,
       frame = 0,
       centers = [],
       widths = [];
@@ -55,20 +56,29 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
       centers = controls.map((el) => el.offsetLeft + el.offsetWidth / 2);
       widths = controls.map((el) => el.offsetWidth);
     }
-    function draw() {
+    function draw(now) {
       frame = 0;
-      const error = target - pos;
-      speed = full ? (speed + error * 0.23) * 0.63 : 0;
-      pos = full ? pos + speed : target;
-      const settled = Math.abs(error) < 0.1 && Math.abs(speed) < 0.1;
-      if (settled) pos = target;
-      const stretch = Math.min(0.42, Math.abs(speed) / 60);
+      // Damped spring in seconds so the lens has the same feel at 60 and 120 Hz.
+      const dt = last ? Math.min(0.04, (now - last) / 1000) : 1 / 60;
+      last = now;
+      const error = pos - target;
+      const decay = Math.exp(-20 * dt);
+      const phase = 12 * dt;
+      const offset = (speed + 20 * error) / 12;
+      pos = target + decay * (error * Math.cos(phase) + offset * Math.sin(phase));
+      speed = decay * (speed * Math.cos(phase) - (20 * offset + 12 * error) * Math.sin(phase));
+      const settled = !full || (Math.abs(pos - target) < 0.08 && Math.abs(speed) < 2);
+      if (settled) {
+        pos = target;
+        speed = last = 0;
+      }
+      const stretch = Math.min(0.34, Math.abs(speed) / 3100);
       if (surface) {
         const w = width * (1 + stretch),
-          h = (height - 2) * (1 - stretch * 0.4);
+          h = (height + 5) * (1 - stretch * 0.48);
         const lens = { x: pos - w / 2, y: (height - h) / 2, width: w, height: h };
         surface.setShapes([
-          shape('lens', lens, capsuleRadii(lens), { lift: 1, magnify: 1.24, alpha: 1 }),
+          shape('lens', lens, capsuleRadii(lens), { lift: 1, magnify: 1.4, alpha: 1 }),
         ]);
       }
       bubble.style.transform =
@@ -82,7 +92,7 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
       controls.forEach((el, i) => {
         const d = pos - centers[i];
         const reach = Math.max(0, 1 - Math.abs(d) / (widths[i] * 1.33));
-        el.style.setProperty('--zoom', 1 + 0.34 * reach * reach);
+        el.style.setProperty('--zoom', 1 + 0.43 * reach * reach);
         el.style.setProperty('--shift', -d * reach * 0.16 + 'px');
       });
       if (!settled) frame = requestAnimationFrame(draw);
@@ -105,25 +115,29 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
         swipe.moved ||= Math.abs(e.clientX - swipe.startX) > 13;
         controls.forEach((node, j) => node.toggleAttribute('data-preview', j === i));
       }
+      if (i < 0 && e.type === 'pointermove' && e.pointerType === 'mouse') {
+        const d = (index) => Math.abs(e.clientX - rect.left - centers[index]);
+        i = centers.reduce((closest, _, j) => (d(j) < d(closest) ? j : closest), 0);
+      }
       if (i < 0) return;
       const dx = e.type === 'focusin' ? 0 : e.clientX - rect.left - centers[i];
-      target = centers[i] + Math.max(-8, Math.min(8, dx * 0.4));
+      target = centers[i] + Math.max(-11, Math.min(11, dx * 0.52));
       if (!element.hasAttribute('data-lens')) {
         pos = target;
         speed = 0;
       }
       element.setAttribute('data-lens', '');
       bubble.style.setProperty('--shine', 50 + dx * 0.9 + '%');
-      width = widths[i] + 6;
+      width = Math.max(widths[i], height) + 6;
       bubble.style.width = width + 'px';
-      if (!frame) draw();
+      if (!frame) frame = requestAnimationFrame(draw);
     }
     function hide() {
       swipe = null;
       surface?.setShapes([]);
       element.removeAttribute('data-lens');
       cancelAnimationFrame(frame);
-      frame = 0;
+      frame = last = 0;
       controls.forEach((el) => {
         el.removeAttribute('data-preview');
         el.style.removeProperty('--zoom');
@@ -139,7 +153,9 @@ export default function LiquidGlass({ as: Tag = 'div', children, className, ...p
       focusin: show,
       pointerleave: hide,
       pointercancel: hide,
-      focusout: hide,
+      focusout: (e) => {
+        if (!element.contains(e.relatedTarget)) hide();
+      },
       pointerup: (e) => {
         if (e.pointerType !== 'touch') return;
         if (swipe?.id === e.pointerId) {

@@ -459,14 +459,22 @@ test.describe('phone gestures', () => {
   });
 });
 
-test('Pip follows pointer movement at rest and still looks around on the web', async ({ page }) => {
+test('only Pip’s eyes follow the pointer and taps cycle through expressions', async ({ page }) => {
   const pip = page.locator('.swing button');
-  await expect(page.locator('.swing')).toHaveAttribute('data-riding', 'false');
+  const body = page.locator('.swing');
   const home = await pip.boundingBox();
-  await page.mouse.move(200, 180);
-  await expect.poll(async () => (await pip.boundingBox()).x).toBeLessThan(home.x - 28);
-  await page.mouse.move(1290, 565);
-  await expect.poll(async () => (await pip.boundingBox()).x).toBeGreaterThan(home.x + 16);
+  const line = await body.locator('line').boundingBox();
+  const gaze = () => pip.evaluate((el) => parseFloat(el.style.getPropertyValue('--look-x')));
+  await page.mouse.move(190, 155);
+  await expect.poll(gaze).toBeLessThan(-1);
+  await page.mouse.move(1310, 410);
+  await expect.poll(gaze).toBeGreaterThan(1);
+  expect(await pip.boundingBox()).toEqual(home);
+  expect(await body.locator('line').boundingBox()).toEqual(line);
+  for (const mood of ['love', 'wink', 'cool']) {
+    await pip.click();
+    await expect(body).toHaveAttribute('data-mood', mood);
+  }
   await page.evaluate(() => scrollTo({ top: 1200, behavior: 'instant' }));
   await expect(page.locator('.swing')).toHaveAttribute('data-riding', 'true');
   const look = () => pip.evaluate((el) => parseFloat(el.style.getPropertyValue('--look-y')));

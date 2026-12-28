@@ -419,9 +419,71 @@
   display: block;
   animation: heart 1.6s both;
 }
-.swing[data-happy] .eye {
-  transform: scaleY(0.52);
+.paw {
+  transform-origin: 43px 47px;
+}
+.swing button:is(:hover, :focus-visible) .paw,
+.swing[data-mood='wink'] .paw {
+  animation: wave-paw 0.76s ease-in-out;
+}
+@keyframes wave-paw {
+  20%,
+  63% {
+    transform: rotate(32deg);
+  }
+  42%,
+  83% {
+    transform: rotate(5deg);
+  }
+}
+.pip {
+  overflow: visible;
+}
+.heart-eye,
+.shades,
+.swing[data-mood='love'] .eye {
+  display: none;
+}
+.swing[data-mood='love'] .heart-eye,
+.swing[data-mood='cool'] .shades {
+  display: block;
+  animation: pop-on 0.22s cubic-bezier(0.2, 1.65, 0.4, 1);
+}
+.shades {
+  transform-origin: 70px 50px;
+}
+@keyframes pop-on {
+  from {
+    transform: scale(0.4) translateY(-10px);
+  }
+}
+.swing[data-mood='wink'] .right-eye {
   animation: none;
+  transform: scaleY(0.12);
+}
+.swing[data-mood='wink'] button span,
+.swing[data-mood='swing'] button span {
+  font: 22px var(--title);
+  letter-spacing: 0.03em;
+  color: #1a1929;
+  background: #fff9de;
+  padding: 3px 10px;
+  border: 2px solid;
+  border-radius: 47%;
+  box-shadow: 2px 2px 0 #ff3354;
+}
+.swing[data-mood='cool'] button span {
+  color: #ffbe33;
+  text-shadow: 1px 2px #151526;
+}
+@media (max-width: 600px) {
+  .swing:not([data-riding='true']) button span {
+    right: 90%;
+    left: auto;
+  }
+  .swing[data-riding='true'] button span {
+    font-size: 16px;
+  }
 }
 @keyframes heart {
   from {

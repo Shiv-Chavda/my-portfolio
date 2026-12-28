@@ -9,7 +9,8 @@ function Pip() {
       <g stroke="#13131c" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round">
         {[0, 1].map((i) => (
           <g key={i} transform={i ? 'translate(140 0) scale(-1 1)' : undefined}>
-            <path d="M43 47Q35 28 24 24L14 38M38 55Q26 42 16 45L6 64M37 65Q17 58 15 71L11 87M47 76Q26 79 27 88L28 100" />
+            <path className={i ? 'paw' : ''} d="M43 47Q35 28 24 24L14 38" />
+            <path d="M38 55Q26 42 16 45L6 64M37 65Q17 58 15 71L11 87M47 76Q26 79 27 88L28 100" />
           </g>
         ))}
         <path
@@ -30,7 +31,7 @@ function Pip() {
       <path d="M48 88Q55 91 62 91M95 87L91 91" stroke="#ff927a" strokeWidth="3" strokeLinecap="round" />
       {[-1, 1].map((k) => (
         <g key={k} transform={'translate(' + (70 + k * 16) + ' 54)'}>
-          <g className="eye">
+          <g className={k === 1 ? 'eye right-eye' : 'eye'}>
             <ellipse rx="14" ry="18" fill="#fffdf5" />
             <g className="pupil">
               <ellipse rx="9.5" ry="12.5" fill="#10101a" />
@@ -38,9 +39,20 @@ function Pip() {
               <circle cx="4" cy="4" r="2.2" fill="#8fe8ff" />
             </g>
           </g>
+          <path
+            className="heart-eye"
+            d="M0 12C-25-1-8-20 0-9C8-20 25-1 0 12"
+            fill="#ff4d69"
+            stroke="#ffb8c1"
+            strokeWidth="1.25"
+          />
           <ellipse cx={k * 9} cy="18" rx="5.2" ry="2.7" fill="#fa6679" />
         </g>
       ))}
+      <g className="shades" stroke="#11121b" fill="#171326" strokeWidth="3" strokeLinejoin="round">
+        <path d="M36 41H104L100 61Q88 73 76 61L72 48H68L64 61Q52 73 40 61Z" stroke="#ffbf53" />
+        <path stroke="#a7edf5" d="M44 54L53 45M48 59L61 46M79 54L88 45M84 59L96 46" />
+      </g>
       <path stroke="#fff8f4" d="M66 73q4 5 8 0" strokeWidth="2.6" strokeLinecap="round" />
     </svg>
   );
@@ -64,7 +76,7 @@ export default function Spider({ tip }) {
       gazeY = 0,
       followX,
       followY,
-      hovered = false;
+      visits = 0;
     let frame = 0,
       last = 0,
       x = 0,
@@ -107,32 +119,14 @@ export default function Spider({ tip }) {
       const active = full && !drag;
       const arch = full ? Math.sin(progress * Math.PI) * Math.min(100, homeY * 0.36) : 0;
       const restY = mix(Math.max(50, homeY - scrollY), tipY + (small ? 14 : 34), progress) - arch;
-      // A bounded magnetic pull keeps links clear. Once the hand reaches
-      // Pip the body waits for the grab, while the eyes continue to track.
-      const pull = (axis, origin, reach, range) =>
-        pointer ? Math.tanh((pointer[axis] - origin) / range) * reach : 0;
-      const reach = small ? 14 : clamp((width - 790) * 0.26, 29, 90);
-      const sway = Math.sin(t * 0.00155) * (small ? 4 : 8);
-      const aimX = hovered
-        ? x
-        : mix(
-            sway + pull('x', homeX, reach, width * 0.36),
-            pull('x', tipX, small ? 4 : 14, 390),
-            progress,
-          );
-      const aimY = hovered
-        ? y
-        : mix(
-            Math.cos(t * 0.003) * 2 + pull('y', restY, small ? 7 : 48, 260),
-            pull('y', restY, small ? 2 : 5, 300),
-            progress,
-          );
+      // Pointer motion only changes the gaze. Body offsets are reserved
+      // for explicit tugs and the return spring after release.
       if (drag) {
         x = drag.x - anchorX;
         y = drag.y - restY;
       } else if (active) {
-        vx += ((aimX - x) * 113 - vx * 17) * dt;
-        vy += ((aimY - y) * 122 - vy * 17) * dt;
+        vx += (-x * 113 - vx * 17) * dt;
+        vy += (-y * 122 - vy * 17) * dt;
         x += vx * dt;
         y += vy * dt;
       } else x = y = 0;
@@ -161,10 +155,10 @@ export default function Spider({ tip }) {
       line.setAttribute('y2', cy);
       if (travel !== target) wake();
       const settling =
-        Math.abs(aimX - x) + Math.abs(aimY - y) + Math.abs(vx) + Math.abs(vy) > 0.14 ||
+        Math.abs(x) + Math.abs(y) + Math.abs(vx) + Math.abs(vy) > 0.14 ||
         Math.hypot(eyeX - gazeX, eyeY - gazeY) > 0.02 ||
         Math.hypot(tipX - followX, tipY - followY) > 0.1;
-      if (active && ((!riding && !hovered) || settling)) wake();
+      if (active && settling) wake();
     }
     function wake() {
       if (!frame && !document.hidden) frame = requestAnimationFrame(paint);
@@ -187,7 +181,6 @@ export default function Spider({ tip }) {
       };
       pet.setPointerCapture(e.pointerId);
       root.dataset.dragging = 'true';
-      hovered = false;
       vx = vy = 0;
       if (prefs.sfx) {
         prime();
@@ -208,35 +201,39 @@ export default function Spider({ tip }) {
     }
     function clear() {
       pointer = null;
-      hovered = false;
       wake();
     }
-    function hover(e) {
-      hovered = !drag && e.type === 'pointerenter' && e.pointerType === 'mouse';
-      wake();
-    }
-    function love() {
+    function react(tug = false) {
       clearTimeout(timer);
+      const mood = tug ? 'swing' : ['love', 'wink', 'cool'][visits++ % 3];
       root.dataset.happy = 'true';
-      timer = setTimeout(() => delete root.dataset.happy, 1550);
+      root.dataset.mood = mood;
+      const badge = pet.querySelector('span');
+      badge.textContent = { love: '♥', wink: 'Hi!', cool: '✦', swing: 'Whee!' }[mood];
+      if (full) {
+        for (const a of badge.getAnimations()) a.currentTime = 0;
+      }
+      timer = setTimeout(() => {
+        delete root.dataset.happy;
+        delete root.dataset.mood;
+      }, 1500);
       wake();
     }
     function release(e) {
       if (drag?.id !== e.pointerId) return;
-      if (!drag.moved) vy = -160;
-      else if (prefs.sfx) sound('sling', 0.8);
+      const tug = drag.moved;
+      if (tug && prefs.sfx) sound('sling', 0.8);
       drag = null;
       delete root.dataset.dragging;
-      love();
+      react(tug);
     }
     function key(e) {
       if (e.detail === 0) {
-        vy = -175;
         if (prefs.sfx) {
           prime();
           sound('sling');
         }
-        love();
+        react();
       }
     }
     const resize = new ResizeObserver(layout);
@@ -248,8 +245,6 @@ export default function Spider({ tip }) {
       [window, 'pointermove', move],
       [window, 'blur', clear],
       [document, 'pointerleave', clear],
-      [pet, 'pointerenter', hover],
-      [pet, 'pointerleave', hover],
       [document, 'visibilitychange', wake],
       [pet, 'pointerdown', start],
       [pet, 'lostpointercapture', release],
@@ -263,6 +258,7 @@ export default function Spider({ tip }) {
       cancelAnimationFrame(frame);
       resize.disconnect();
       delete root.dataset.happy;
+      delete root.dataset.mood;
       delete root.dataset.dragging;
       delete end.wake;
       handlers.forEach(([el, event, fn]) => el.removeEventListener(event, fn));

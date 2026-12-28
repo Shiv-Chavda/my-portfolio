@@ -16,13 +16,15 @@
 .liquid > .lens {
   position: absolute;
   pointer-events: none;
-  z-index: -1;
+  z-index: 0;
   left: 0;
   top: 50%;
-  height: calc(100% - 4px);
+  height: calc(100% + 5px);
   border-radius: 100px;
   opacity: 0;
-  transition: opacity 0.19s;
+  transition:
+    opacity 0.17s ease-out,
+    width 0.18s ease-out;
   backdrop-filter: blur(3px) saturate(185%);
   background:
     radial-gradient(ellipse 56% 26% at var(--shine) 4%, #fff 2%, #fff6 35%, transparent 100%),
@@ -54,7 +56,7 @@
   transition: transform 0.23s;
 }
 .liquid[data-lens] svg {
-  transition: transform 65ms linear;
+  transition: transform 40ms linear;
 }
 .liquid.dock :is(button, a):hover,
 .liquid.tools button:hover,
@@ -368,8 +370,34 @@
   -webkit-backdrop-filter: none;
   box-shadow: none;
 }
+/* Keep a polished edge above the shader, even over featureless paper. */
 .liquid[data-lg-entered]:not([data-lg-fallback]) > .lens {
-  display: none;
+  backdrop-filter: none;
+  background:
+    radial-gradient(ellipse 51% 22% at var(--shine) 3%, #fff 2%, transparent 90%),
+    linear-gradient(147deg, #9cffff44, transparent 52%, #ff83b530);
+  border: 1px solid #fff9;
+  box-shadow:
+    inset 0 1px 1px #fff,
+    inset 1px 0 5px #71e6fa8a,
+    inset -1px -1px 3px #ff678380,
+    0 0 0 1px #596d8838,
+    0 4px 10px #10162d29;
+}
+.liquid[data-lens] > .lens:after {
+  animation: glint 0.34s ease-out;
+}
+@keyframes glint {
+  from {
+    transform: rotate(-36deg);
+    opacity: 0.2;
+  }
+}
+.liquid .track svg {
+  color: var(--pop);
+}
+.liquid .track:hover svg {
+  color: var(--text);
 }
 @media (max-width: 800px) {
   .thread {
