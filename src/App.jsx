@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react';
 import Particles from './components/Particles';
 import Opening from './components/Opening';
 import Burst from './components/Burst';
@@ -84,6 +85,7 @@ export default function App() {
       </footer>
       <CaseStudy project={project} onClose={() => setProject(null)} openMusic={() => showDrums(true)} />
       {drums && <DrumDialog close={() => showDrums(false)} />}
+      <Analytics />
     </>
   );
 }
